@@ -1,27 +1,26 @@
 {
   "name": "inazuma-pwsh",
-  "displayName": "Zuma MCP - Smaller MCP Response Payloads",
-  "description": "No PowerShell required. Return serialized MCP response payloads up to 99% smaller than source data with focused reads, matching Git diffs, and loop protection.",
-  "version": "1.3.5",
+  "displayName": "Zuma - Context & Token Saver for Copilot & Claude",
+  "description": "Reduce AI context by up to 99%. Compress large build and test logs, isolate failing symbols with matching Git diffs, and stop repeated agent fixes locally.",
+  "version": "1.3.6",
   "publisher": "ShunsukeF",
   "icon": "media/icon.png",
   "license": "MIT",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/furukawa658/inazuma-pwsh.git",
+    "url": "https://github.com/furukawa658/zuma.git",
     "directory": "vscode-extension"
   },
   "bugs": {
-    "url": "https://github.com/furukawa658/inazuma-pwsh/issues"
+    "url": "https://github.com/furukawa658/zuma/issues"
   },
-  "homepage": "https://github.com/furukawa658/inazuma-pwsh#readme",
+  "homepage": "https://github.com/furukawa658/zuma#readme",
   "engines": { "vscode": "^1.101.0" },
   "categories": ["AI", "Chat", "Testing"],
   "keywords": [
-    "mcp", "model context protocol", "agent", "copilot", "claude", "cursor", "context",
-    "pwsh", "powershell", "diagnostics", "dotnet", "sarif", "trx",
-    "playwright", "vitest", "bun", "pytest", "eslint", "tsc", "log"
+    "copilot", "claude-code", "ai-agent", "context", "token-saver",
+    "diagnostics", "git-diff", "log-compression"
   ],
   "extensionKind": ["ui"],
   "main": "./extension.js",
@@ -101,6 +100,7 @@
   "files": [
     "extension.js",
     "README.md",
+    "README.ja.md",
     "LICENSE",
     "THIRD-PARTY-NOTICES.txt",
     "media/icon.png",

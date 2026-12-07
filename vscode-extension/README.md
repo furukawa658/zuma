@@ -1,24 +1,43 @@
 [![VS Marketplace](https://vsmarketplacebadges.dev/version/ShunsukeF.inazuma-pwsh.svg)](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.inazuma-pwsh)
 [![Install in VS Code](https://img.shields.io/badge/install-VS%20Code-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.inazuma-pwsh)
-[![License: MIT](https://img.shields.io/github/license/furukawa658/inazuma-pwsh)](https://github.com/furukawa658/inazuma-pwsh/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/github/license/furukawa658/zuma)](https://github.com/furukawa658/zuma/blob/main/LICENSE)
 
-![Zuma reduces a 137,000-character log to a 1% serialized response and returns the likely symbol with the matching Git diff](https://raw.githubusercontent.com/furukawa658/inazuma-pwsh/main/vscode-extension/media/context-to-fix.gif)
+![Zuma reduces a 137,000-character log to a compact diagnostic and matching Git diff](https://raw.githubusercontent.com/furukawa658/zuma/main/vscode-extension/media/context-to-fix.gif)
 
-Zuma summarizes a build log and returns the likely source symbol with the matching Git diff.
+Zuma turns a large build or test log into the code location and Git diff needed for the next fix.
 
-# Zuma MCP - 99% Smaller Serialized Responses vs Source Data
+# Zuma - Context & Token Saver for Copilot & Claude
 
-**No PowerShell required for log compression, smart file reads, or loop protection.**
+[Japanese README](https://github.com/furukawa658/zuma/blob/main/vscode-extension/README.ja.md)
 
-**Turn a 137,000-character source log into a serialized MCP response about 1% as large.**
+**For AI coding agents that lose useful context to giant logs, broad file reads, and repeated failures.**
 
-Stop your agent from repeatedly reading full files and giant build logs. Zuma MCP gives Copilot and Claude Code focused reads, structured failure diagnostics, and loop protection. When a build or test fails, Zuma can return the likely implementation symbol, a bounded source excerpt, and only the matching Git diff hunk in the first response.
+**Stop AI coding agents from filling the context window with huge build logs and repeated fix loops.**
 
-**Native Rust + C# core** | **Up to 99% smaller serialized MCP response payloads versus source data** | **Loop circuit breaker** | **No Zuma-operated external service**
+Zuma keeps Copilot and Claude Code focused on the failure that matters. In the packaged 137,000-character benchmark, it returns about 1% of the source, including the likely implementation symbol and matching Git diff. A circuit breaker can stop the agent when the same command, failure, and diff repeat.
 
-[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.inazuma-pwsh) | [GitHub repository](https://github.com/furukawa658/inazuma-pwsh)
+- **Compress large diagnostics:** Return a bounded, actionable result instead of replaying a complete build or test log.
+- **Read only relevant code:** Inspect outlines, symbols, line ranges, and matching Git diff hunks.
+- **Stop repeated fixes:** Block an unchanged failure-and-diff loop before it consumes more context.
+- **Run locally:** The Rust-first core uses no Zuma-operated external service. PowerShell is optional for non-shell tools.
+- **Connect with existing agents:** VS Code registers the server for Copilot Chat; Claude Code can register the native executable.
+
+[Install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.inazuma-pwsh) | [GitHub repository](https://github.com/furukawa658/zuma) | [Release history](https://github.com/furukawa658/zuma/blob/main/CHANGELOG.md)
+
+## When Zuma helps most
+
+| Without Zuma | With Zuma |
+| --- | --- |
+| Read the full build or test log after every failure | Receive grouped errors, the likely symbol, bounded source, and the matching Git diff |
+| Repeat the same command while the failure and diff stay unchanged | Trip an execution gate and select an affected test or a narrower check |
+| Reopen an entire file or earlier chat to recover context | Read the exact section, query stored evidence, or prepare a bounded handoff |
+| Keep implementation, test, and log details in the next prompt | Keep facts and verification results in local, queryable context records |
+
+Typical workflows include fixing a .NET or TypeScript build, narrowing Playwright or pytest failures, reviewing changed symbols before a fix, and continuing a long task in a fresh chat without replaying the old transcript.
 
 ## Measured context savings
+
+These tests compare returned response characters with source characters. They are not whole-chat token or billing measurements.
 
 | Scenario | Raw source | Zuma response | Returned |
 | --- | ---: | --- | ---: |
@@ -27,42 +46,40 @@ Stop your agent from repeatedly reading full files and giant build logs. Zuma MC
 | 68,000-character Markdown design | 68,000 chars | `peek_file` | **7%** (about 4,760) |
 | 300 KB chat session handoff | 300 KB | `zuma_handoff` | **under 2%** (capped at 6,000) |
 
-These measurements compare serialized MCP response characters with source characters. They are reproducible per-file and per-session response budgets, not whole-chat token or billing claims.
-
 ## Quick start
 
-### VS Code
+### VS Code and Copilot Chat
 
 ```text
 ext install ShunsukeF.inazuma-pwsh
 ```
 
 1. Trust the workspace, start the MCP server, and approve its tools.
-2. Run **Zuma MCP: Setup Agent Instructions**.
-3. Build or test normally. A failed structured result can include `diagnosticContext`, `code`, and `gitDiff`.
+2. Run **Zuma MCP: Setup Agent Instructions** from the Command Palette.
+3. Build or test normally. A structured failure can include `diagnosticContext`, `code`, and `gitDiff`.
 
-The extension registers its platform binary, MCP provider, and PowerShell worker automatically.
+The extension registers its platform binary, MCP provider, and PowerShell worker automatically; no `mcp.json` entry is required.
 
 ### Claude Code
 
-1. Download the matching platform VSIX from [GitHub Releases](https://github.com/furukawa658/inazuma-pwsh/releases) and extract it.
+1. Download the matching platform VSIX from [GitHub Releases](https://github.com/furukawa658/zuma/releases) and extract it.
 2. Keep the files together under `server/<runtime>/`.
 3. Register the executable with `claude mcp add zuma -- /absolute/path/to/InazumaPwsh` (`InazumaPwsh.exe` on Windows).
 4. Add the routing rules from **Zuma MCP: Setup Agent Instructions** to `CLAUDE.md`.
 
 PowerShell 7 is optional. Only `zuma_shell` requires it; file reading, diagnostics, and other tools remain available without `pwsh`.
 
-## Why developers use Zuma
+## Why choose Zuma
 
-- **Fix from the first failure.** Attach the likely production symbol and matching Git diff hunk instead of asking the agent to read the whole failure path.
-- **Read exactly what matters.** Inspect outlines, symbols, line ranges, grouped log errors, and bounded evidence capsules.
-- **Do not replay unchanged reads.** Repeated file and log reads return a compact duplicate marker while the source is unchanged.
-- **Stop repeated-failure loops.** A circuit breaker trips when the same command, failure, and Git diff repeat.
-- **Run only the checks in scope.** Select affected tests and return only new compiler, lint, build, and test regressions.
-- **Keep shell state.** Reuse PowerShell variables, modules, imports, and the working directory in a dedicated chat session.
-- **Hand off a bounded next step.** Move goal, Git state, verification, and next action into a fresh chat without replaying the previous transcript.
+- **Start with the likely fix.** Attach the likely production symbol and matching Git diff hunk instead of asking the agent to read the whole failure path.
+- **Inspect only what matters.** Read outlines, symbols, line ranges, grouped log errors, and bounded evidence capsules.
+- **Skip unchanged reads.** Repeated file and log reads return a compact duplicate marker while the source is unchanged.
+- **Break repeated failures.** A circuit breaker trips when the same command, failure, and Git diff repeat.
+- **Run checks in scope.** Select affected tests and return only new compiler, lint, build, and test regressions.
+- **Preserve optional shell state.** Reuse PowerShell variables, modules, imports, and the working directory in a dedicated session.
+- **Hand off a bounded next step.** Move the goal, Git state, verification, and next action into a fresh chat without replaying the prior transcript.
 
-![Measured before-and-after context reduction](https://raw.githubusercontent.com/furukawa658/inazuma-pwsh/main/vscode-extension/media/before-after.gif)
+![Measured before-and-after context reduction](https://raw.githubusercontent.com/furukawa658/zuma/main/vscode-extension/media/before-after.gif)
 
 ## Measured context reduction
 
@@ -203,60 +220,13 @@ After installing the extension and approving its MCP tools, ask your agent to us
 
 The agent must choose and reuse a unique `sessionId` to keep chat state separate. Trace inspection complements browser-based visual checks; it does not verify how a page looks.
 
-## What's new in 1.3.2
+## Recent highlights
 
-- **PowerShell-free core workflow.** Log compression, focused reads, semantic analysis, and loop protection remain available even when PowerShell 7 is not installed.
-- **Marketplace-first measured value.** The listing leads with reproducible payload reductions and their source-to-response measurement boundaries.
-- **Packaged release media.** Comparison GIFs ship with the extension instead of depending on stale external paths.
+- **1.3.x:** Repositioned Zuma around measured context savings, added a PowerShell-free Rust core, predictive impact context, and packaged comparison media.
+- **1.2.x:** Added workspace-scoped handoff, predictive failure diagnostics, agent-instruction setup, and visible loop protection.
+- **1.0.x-1.1.x:** Consolidated the public surface into seven purpose-based routers, added ordered verification, and enforced output budgets.
 
-## What's new in 1.3.0
-
-- **Lazy native runtimes.** UTF-8 code and Markdown reading plus semantic Git operations run in native Rust, while the C# compatibility core starts only when required.
-- **Predictive impact context.** Failed checks can return bounded changed symbols, likely callers, affected tests, scope risk, and matching source context.
-- **Normalized protocol surface.** Routers and direct compatibility calls share one dispatch path, including opt-in MCP Tasks.
-
-## What's new in 1.2.1
-
-- **Workspace-scoped handoff.** Candidate chat sessions are filtered to the active single-root or multi-root workspace.
-- **Git-aware handoff.** The next chat receives bounded hunk summaries and keeps them when the response is trimmed.
-- **Measured chat savings.** Handoffs record source and response bytes for both explicit paths and session IDs.
-
-## What's new in 1.2.0
-
-- **Predictive diagnostic context.** Failed structured builds and tests can attach the likely production symbol, source excerpt, and matching Git diff hunk in the same response.
-- **One-click agent routing.** **Zuma MCP: Setup Agent Instructions** adds idempotent Copilot or Claude Code rules after confirmation.
-- **Visible loop protection.** VS Code notifies the user when Zuma blocks a repeated build or test failure.
-
-## What's new in 1.1.0
-
-- **Ordered verification.** `verify_all` selects checks from tracked and untracked Git changes and returns the first failure plus compact step summaries.
-- **Output budgets.** `zuma_gate` warns at 20% and 10% remaining and preserves essential handoff details after exhaustion.
-
-## What's new in 1.0.0
-
-- **Purpose-based routers.** The public MCP surface has seven routers instead of 33 flat tools.
-- **Stable direct compatibility.** Existing direct tool names remain accepted by the implementation.
-- **Status-bar coverage.** Savings and execution-gate status bars continue to report measured reads and calls.
-
-## What's new in 0.14.0
-
-- **Context Compiler.** `remember_context`, `query_context`, and `compile_context` keep facts, decisions, unknowns, next actions, evidence references, and invalidations as bounded local state.
-- **Query-first Planner.** `plan_context_read` ranks changed files, outline symbols, source terms, and relative dependencies, then recommends the smallest `read_symbol` or `read_section` call.
-- **Semantic Git Diff.** `semantic_git_diff` compares tracked and untracked worktree content at declaration level and returns additions, removals, and modifications without replaying a raw diff.
-- **33-tool contract.** C# and Rust expose the same context tools, with packaged smoke coverage and workspace-scoped local JSONL storage.
-
-## What's new in 0.13.0
-
-- **Evidence Capsule + Delta Context.** Save large files and logs locally, then return a compact ID, targeted lines, regular-expression matches, or appended-only content.
-- **Redundant Read Guard.** Repeated file outlines, section reads, symbol reads, and log summaries return a compact duplicate marker while the source is unchanged.
-- **Response budgets in CI.** Packaged checks enforce a 5% initial capsule response and a 1% delta response against a 137,000-character source.
-
-## What's new in 0.12.1
-
-- **Marketplace clarity.** The listing now leads with log compression, focused file reads, task anchors, and handoff rather than implementation details.
-- **Shorter onboarding.** The README starts with installation, measured examples, and the tools needed for the primary workflow.
-
-Release notes for all versions are in [CHANGELOG.md](https://github.com/furukawa658/inazuma-pwsh/blob/main/CHANGELOG.md).
+See [CHANGELOG.md](https://github.com/furukawa658/zuma/blob/main/CHANGELOG.md) for the full release history.
 
 ## Requirements and installation
 
@@ -276,13 +246,13 @@ Release notes for all versions are in [CHANGELOG.md](https://github.com/furukawa
 | A fresh chat before context gets overloaded | [Tsugi](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.tsugi) | Creates a reviewed handoff prompt for the next chat. |
 | A reusable workflow from a completed task | [Waza](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.waza) | Compiles a selected workflow into an Agent Skill. |
 
-The Zuma MCP project code is licensed under the MIT License, copyright 2026 Shunsuke F. Bundled third-party components retain their own licenses; see `LICENSE` and `THIRD-PARTY-NOTICES.txt` for details. Repository: https://github.com/furukawa658/inazuma-pwsh
+The Zuma project code is licensed under the MIT License, copyright 2026 Shunsuke F. Bundled third-party components retain their own licenses; see `LICENSE` and `THIRD-PARTY-NOTICES.txt` for details. Repository: https://github.com/furukawa658/zuma
 
 ## Notes
 
-- Zuma MCP was formerly InazumaPwsh; the extension ID (`ShunsukeF.inazuma-pwsh`), setting keys (`inazumaPwsh.*`), environment variables, executable names, and the log folder keep their inazuma names for compatibility.
+- Zuma was formerly InazumaPwsh. The Marketplace extension ID (`ShunsukeF.inazuma-pwsh`), setting keys (`inazumaPwsh.*`), environment variables, executable names, and log folder keep their `inazuma` names for compatibility.
 - Linux and macOS are experimental. On Linux/macOS there is no Job Object, so workers may be orphaned if the server process crashes.
-- Details on sessions, output limits, cancellation, execution gates, and building from source are in [docs/reference.md](https://github.com/furukawa658/inazuma-pwsh/blob/main/docs/reference.md).
+- Details on sessions, output limits, cancellation, execution gates, and building from source are in [docs/reference.md](https://github.com/furukawa658/zuma/blob/main/docs/reference.md).
 
 ### Sessions and output
 
@@ -291,7 +261,7 @@ The Zuma MCP project code is licensed under the MIT License, copyright 2026 Shun
 - There are at most six sessions, including `default`. Idle sessions expire after 10 minutes.
 - `maxOutputChars` limits `output` to 1,000 through 50,000 characters, with a default of 6,000. When output is truncated, the full log is saved locally.
 
-Timeouts, `compactResponse`, Python standard input, MCP Tasks, execution gates, and the limits of each diagnostic tool are described in [docs/reference.md](https://github.com/furukawa658/inazuma-pwsh/blob/main/docs/reference.md).
+Timeouts, `compactResponse`, Python standard input, MCP Tasks, execution gates, and the limits of each diagnostic tool are described in [docs/reference.md](https://github.com/furukawa658/zuma/blob/main/docs/reference.md).
 
 ### Safety and logs
 
@@ -299,8 +269,8 @@ Scripts run with the current user's permissions. Zuma MCP is not a security sand
 
 Full logs are saved as UTF-8 under `%TEMP%/inazuma-pwsh-logs/`. `fullLogPath` identifies an execution log; `fullReportPath`, when present, identifies detailed structured diagnostics. Logs older than 3 days, or beyond 200 MB in total, are deleted at server startup, and they may contain sensitive output. Review and remove them when no longer needed.
 
-Cancellation and timeout behavior is described in [docs/reference.md](https://github.com/furukawa658/inazuma-pwsh/blob/main/docs/reference.md).
+Cancellation and timeout behavior is described in [docs/reference.md](https://github.com/furukawa658/zuma/blob/main/docs/reference.md).
 
 ### Build and verification
 
-Build commands, reproducibility notes, and the limits of the test suite are in [docs/reference.md](https://github.com/furukawa658/inazuma-pwsh/blob/main/docs/reference.md).
+Build commands, reproducibility notes, and the limits of the test suite are in [docs/reference.md](https://github.com/furukawa658/zuma/blob/main/docs/reference.md).

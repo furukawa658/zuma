@@ -105,24 +105,28 @@ async function main() {
     assert.ok(fs.statSync(definition.command).size > 0);
     assert.ok(fs.statSync(path.join(__dirname, manifest.icon)).size > 0);
     assert.equal(manifest.capabilities.untrustedWorkspaces.supported, false);
-    assert.equal(manifest.version, '1.3.5');
-    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'rust', 'zuma-mcp', 'Cargo.toml'), 'utf8').includes('version = "1.3.5"'));
-    assert.equal(manifest.displayName, 'Zuma MCP - Smaller MCP Response Payloads');
+    assert.equal(manifest.version, '1.3.6');
+    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'rust', 'zuma-mcp', 'Cargo.toml'), 'utf8').includes('version = "1.3.6"'));
+    assert.equal(manifest.displayName, 'Zuma - Context & Token Saver for Copilot & Claude');
     assert.equal(manifest.publisher, 'ShunsukeF');
-    assert.equal(manifest.repository?.url, 'https://github.com/furukawa658/inazuma-pwsh.git');
-    assert.equal(manifest.bugs?.url, 'https://github.com/furukawa658/inazuma-pwsh/issues');
-    assert.equal(manifest.homepage, 'https://github.com/furukawa658/inazuma-pwsh#readme');
+    assert.equal(manifest.repository?.url, 'https://github.com/furukawa658/zuma.git');
+    assert.equal(manifest.bugs?.url, 'https://github.com/furukawa658/zuma/issues');
+    assert.equal(manifest.homepage, 'https://github.com/furukawa658/zuma#readme');
     assert.ok(manifest.files.includes('THIRD-PARTY-NOTICES.txt'));
     assert.ok(manifest.files.includes('media/context-to-fix.gif'));
     assert.ok(manifest.files.includes('media/before-after.gif'));
+    assert.ok(manifest.files.includes('README.ja.md'));
     assert.ok(fs.statSync(path.join(__dirname, 'THIRD-PARTY-NOTICES.txt')).size > 0);
     assert.ok(manifest.scripts.package.includes('build-target.mjs win32-x64'));
     assert.ok(!manifest.scripts.package.includes('TEST-ONLY'));
     const readme = fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8');
-    const firstImage = readme.indexOf('![Zuma reduces a 137,000-character log to a 1%');
-    assert.ok(readme.includes('No PowerShell required for log compression'));
+    const japaneseReadme = fs.readFileSync(path.join(__dirname, 'README.ja.md'), 'utf8');
+    assert.ok(readme.includes('[Japanese README](https://github.com/furukawa658/zuma/blob/main/vscode-extension/README.ja.md)'));
+    assert.ok(japaneseReadme.includes('English README'));
+    const firstImage = readme.indexOf('![Zuma reduces a 137,000-character log');
+    assert.ok(readme.includes('Run locally:'));
     assert.ok(firstImage >= 0 && firstImage < readme.indexOf('## Measured context savings'));
-    assert.ok(readme.includes('raw.githubusercontent.com/furukawa658/inazuma-pwsh/main/'));
+    assert.ok(readme.includes('raw.githubusercontent.com/furukawa658/zuma/main/'));
     assert.ok(!readme.includes('release/0.2.0'));
 
     // Platform mapping

@@ -1,4 +1,12 @@
 # Changelog
+## 1.3.6
+
+- Rename the GitHub repository to `zuma` while keeping the published extension ID compatible.
+- Reframe the Marketplace title, description, README, keywords, repository description, and Topics around AI coding context optimization and focused failure diagnostics.
+## 1.3.6
+
+- Reposition the Marketplace listing around context savings, large-log compression, matching Git diffs, and repeated-failure protection.
+- Add a Japanese README, focus Marketplace keywords on AI coding search intent, and update the canonical repository URL to `furukawa658/zuma`.
 
 ## 1.3.3
 
@@ -181,7 +189,7 @@
 
 ### See how much you save
 
-![Savings in the status bar: peek_file 93%, read_section 89%, summarize_log 97%, 95% in total](https://raw.githubusercontent.com/furukawa658/inazuma-pwsh/v0.6.0/vscode-extension/media/savings.gif)
+![Savings in the status bar: peek_file 93%, read_section 89%, summarize_log 97%, 95% in total](https://raw.githubusercontent.com/furukawa658/zuma/v0.6.0/vscode-extension/media/savings.gif)
 
 The status bar now shows what Zuma MCP saved, for example `95% saved`. Click it, or run **Zuma MCP: Show Savings**, for the breakdown by tool: number of calls, bytes read, and bytes returned.
 
