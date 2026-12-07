@@ -37,7 +37,7 @@ function run(command, args, cwd) {
 // Keep only this target's server files so each VSIX contains one runtime target.
 rmSync(serverDir, { recursive: true, force: true });
 const runtimeDir = path.join(extensionDir, 'server', rid);
-run('dotnet', ['publish', 'InazumaPwsh.csproj', '-c', 'Release', '-r', rid, '--nologo', '-v:q',
+run('dotnet', ['publish', 'InazumaPwsh.csproj', '-c', 'Release', '-r', rid, '-t:Rebuild', '--nologo', '-v:q',
     '-o', runtimeDir], root);
 const rustManifest = path.join(root, 'rust', 'zuma-mcp', 'Cargo.toml');
 run('cargo', ['build', '--release', '--manifest-path', rustManifest], root);
