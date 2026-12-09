@@ -1,4 +1,9 @@
 # Changelog
+## 1.3.7
+
+- Replace the Marketplace icon with the new Zuma artwork.
+- Use the supported `@vscode/vsce` publisher and skip targets that are already published.
+
 ## 1.3.6
 
 - Rename the GitHub repository to `zuma` while keeping the published extension ID compatible.
