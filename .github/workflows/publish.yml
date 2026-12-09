@@ -35,7 +35,17 @@ jobs:
         working-directory: vscode-extension
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx vsce publish --packagePath ../artifacts/zuma-mcp-*-${{ matrix.target }}.vsix
+        run: |
+          if output=$(npx --yes @vscode/vsce publish --packagePath ../artifacts/zuma-mcp-*-${{ matrix.target }}.vsix 2>&1); then
+            printf '%s\n' "$output"
+          else
+            printf '%s\n' "$output"
+            if [[ "$output" == *"already exists"* ]]; then
+              echo "Skipping already-published target: ${{ matrix.target }}"
+            else
+              exit 1
+            fi
+          fi
 
   release:
     needs: publish

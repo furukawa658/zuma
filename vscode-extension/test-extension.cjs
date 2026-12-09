@@ -105,8 +105,8 @@ async function main() {
     assert.ok(fs.statSync(definition.command).size > 0);
     assert.ok(fs.statSync(path.join(__dirname, manifest.icon)).size > 0);
     assert.equal(manifest.capabilities.untrustedWorkspaces.supported, false);
-    assert.equal(manifest.version, '1.3.6');
-    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'rust', 'zuma-mcp', 'Cargo.toml'), 'utf8').includes('version = "1.3.6"'));
+    assert.equal(manifest.version, '1.3.7');
+    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'rust', 'zuma-mcp', 'Cargo.toml'), 'utf8').includes('version = "1.3.7"'));
     assert.equal(manifest.displayName, 'Zuma - Context & Token Saver for Copilot & Claude');
     assert.equal(manifest.publisher, 'ShunsukeF');
     assert.equal(manifest.repository?.url, 'https://github.com/furukawa658/zuma.git');

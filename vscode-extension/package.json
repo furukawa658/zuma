@@ -2,7 +2,7 @@
   "name": "inazuma-pwsh",
   "displayName": "Zuma - Context & Token Saver for Copilot & Claude",
   "description": "Reduce AI context by up to 99%. Compress large build and test logs, isolate failing symbols with matching Git diffs, and stop repeated agent fixes locally.",
-  "version": "1.3.6",
+  "version": "1.3.7",
   "publisher": "ShunsukeF",
   "icon": "media/icon.png",
   "license": "MIT",
