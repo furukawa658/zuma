@@ -105,8 +105,8 @@ async function main() {
     assert.ok(fs.statSync(definition.command).size > 0);
     assert.ok(fs.statSync(path.join(__dirname, manifest.icon)).size > 0);
     assert.equal(manifest.capabilities.untrustedWorkspaces.supported, false);
-    assert.equal(manifest.version, '1.3.7');
-    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'rust', 'zuma-mcp', 'Cargo.toml'), 'utf8').includes('version = "1.3.7"'));
+    assert.equal(manifest.version, '1.3.8');
+    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'rust', 'zuma-mcp', 'Cargo.toml'), 'utf8').includes('version = "1.3.8"'));
     assert.equal(manifest.displayName, 'Zuma - Context & Token Saver for Copilot & Claude');
     assert.equal(manifest.publisher, 'ShunsukeF');
     assert.equal(manifest.repository?.url, 'https://github.com/furukawa658/zuma.git');
@@ -192,7 +192,7 @@ async function main() {
     assert.equal(savingsItem.text, '$(zap) 90% saved | 3 calls');
     gateStateText = JSON.stringify({ mode: 'incremental', tripped: [{ key: 'fixture' }] });
     await gateStateChanged();
-    assert.equal(executionGateItem.text, '$(debug-breakpoint-log) Zuma: Breaker tripped');
+    assert.equal(executionGateItem.text, '$(debug-breakpoint-log)');
     assert.ok(commandHandlers.has('inazumaPwsh.setupAgentInstructions'));
     assert.ok(commandHandlers.has('inazumaPwsh.selectExecutionGateMode'));
     assert.ok(commandHandlers.has('inazumaPwsh.resetExecutionGate'));

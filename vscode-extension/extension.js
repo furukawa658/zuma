@@ -139,9 +139,9 @@ function registerExecutionGate(context, changes, restartServer) {
             const state = JSON.parse(await readFile(statePath, 'utf8'));
             tripped = Boolean(state.tripped?.length);
         } catch { }
-        item.text = !enabled ? '$(circle-slash) Zuma: Guard off'
-            : tripped ? '$(debug-breakpoint-log) Zuma: Breaker tripped'
-            : `$(shield) Zuma: ${mode[0].toUpperCase()}${mode.slice(1)}`;
+        item.text = !enabled ? '$(circle-slash)'
+            : tripped ? '$(debug-breakpoint-log)'
+            : '$(shield)';
         item.tooltip = tripped
             ? 'Zuma stopped a repeated-failure loop. Click to change mode or use Reset Execution Gate.'
             : `Zuma execution gate mode: ${mode}. Click to change the workspace mode.`;
