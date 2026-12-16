@@ -95,20 +95,20 @@ public sealed class ExecutionGate
             }
             else
             {
-                return ExecutionGateDecision.Block("circuit_breaker", $"[Zuma Circuit Breaker] Execution is locked after {_threshold} identical failures. Reset the execution gate or change the command or Git diff.",
+                return ExecutionGateDecision.Block("circuit_breaker", $"[ContextTrim Circuit Breaker] Execution is locked after {_threshold} identical failures. Reset the execution gate or change the command or Git diff.",
                     new { mode = _mode, threshold = _threshold, workspace = workspaceKey, tool });
             }
         }
 
         if (testRun && _mode == "incremental" && !hasSpecificTarget)
         {
-            return ExecutionGateDecision.Block("incremental_test_scope", "[Zuma Execution Gate] Full test suite execution is disabled in incremental mode. Run run_affected_tests, provide a specific target, or switch to milestone mode.",
+            return ExecutionGateDecision.Block("incremental_test_scope", "[ContextTrim Execution Gate] Full test suite execution is disabled in incremental mode. Run run_affected_tests, provide a specific target, or switch to milestone mode.",
                 new { mode = _mode, workspace = workspaceKey, tool });
         }
 
         if (testRun && _skipRedPhase && await HasOnlyTestChangesAsync(workspaceKey, cancellationToken))
         {
-            return ExecutionGateDecision.Block("red_phase", "[Zuma Execution Gate] Only test files changed. Red-phase pre-implementation execution is disabled. Change the implementation first, or reset skipRedPhase.",
+            return ExecutionGateDecision.Block("red_phase", "[ContextTrim Execution Gate] Only test files changed. Red-phase pre-implementation execution is disabled. Change the implementation first, or reset skipRedPhase.",
                 new { mode = _mode, workspace = workspaceKey, tool });
         }
 
@@ -127,7 +127,7 @@ public sealed class ExecutionGate
                 _tripped[scopeKey] = DateTimeOffset.UtcNow;
             if (matches >= _threshold) PersistState();
             return matches >= _threshold
-                ? ExecutionGateDecision.Block("circuit_breaker", $"[Zuma Circuit Breaker] The same failure occurred {_threshold} times with the same command and Git diff. The next execution is locked. Analyze the root cause, change the approach, or reset the gate.",
+                ? ExecutionGateDecision.Block("circuit_breaker", $"[ContextTrim Circuit Breaker] The same failure occurred {_threshold} times with the same command and Git diff. The next execution is locked. Analyze the root cause, change the approach, or reset the gate.",
                     new { mode = _mode, threshold = _threshold, consecutiveFailures = matches, workspace = workspaceKey, tool })
                 : ExecutionGateDecision.Allow(new { consecutiveFailures = matches, threshold = _threshold, mode = _mode });
         }
@@ -444,11 +444,11 @@ public sealed record ExecutionGateDecision(bool Allowed, string? Reason, string?
 internal sealed class ExecutionGateTools(ExecutionGate gate)
 {
     [McpServerTool(Name = "get_execution_gate")]
-    [Description("Get Zuma execution-gate mode, repeat-failure threshold, and tripped circuit state.")]
+    [Description("Get ContextTrim execution-gate mode, repeat-failure threshold, and tripped circuit state.")]
     public string Get() => JsonDefaults.Serialize(gate.Snapshot());
 
     [McpServerTool(Name = "set_execution_gate")]
-    [Description("Set Zuma execution-gate mode. Use manual to preserve existing behavior, incremental to restrict unscoped full test runs, or milestone to allow them.")]
+    [Description("Set ContextTrim execution-gate mode. Use manual to preserve existing behavior, incremental to restrict unscoped full test runs, or milestone to allow them.")]
     public string Set(string mode,
         [Description("Enable or disable circuit-breaker and full-suite policy checks.")] bool? enabled = null,
         [Description("Identical-failure count that trips the circuit breaker (2 to 10).")] int? repeatFailureThreshold = null,
@@ -457,6 +457,6 @@ internal sealed class ExecutionGateTools(ExecutionGate gate)
         JsonDefaults.Serialize(gate.Set(mode, enabled, repeatFailureThreshold, historySeconds, skipRedPhase));
 
     [McpServerTool(Name = "reset_execution_gate")]
-    [Description("Clear Zuma failure history and tripped circuit state. Optionally scope the reset to one workspace key.")]
+    [Description("Clear ContextTrim failure history and tripped circuit state. Optionally scope the reset to one workspace key.")]
     public string Reset(string? workspaceKey = null) => JsonDefaults.Serialize(gate.Reset(workspaceKey));
 }

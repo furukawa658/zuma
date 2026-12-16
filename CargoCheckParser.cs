@@ -88,6 +88,7 @@ internal static class CargoCheckParser
         return string.Join('\n', lines.Where(line =>
         {
             var text = line.Trim();
+            if (text.Contains("\"reason\":\"compiler-message\"", StringComparison.Ordinal)) return false;
             var jsonStart = text.IndexOf('{');
             if (jsonStart < 0 || !text.EndsWith('}')) return true;
             var json = text[jsonStart..];

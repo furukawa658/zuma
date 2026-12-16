@@ -39,7 +39,7 @@ def draw_scene(d, scene, t):
     if p > 0.95:
         d.text((BAR_X + 16, 176), f"{total:,} chars  (100%)", font=font(26, True), fill=BG)
 
-    d.text((60, 250), "AFTER  Zuma MCP", font=font(20, True), fill=GREEN)
+    d.text((60, 250), "AFTER  ContextTrim", font=font(20, True), fill=GREEN)
     d.rounded_rectangle((BAR_X, 284, BAR_X + BAR_W, 284 + BAR_H), 8, outline=(48, 54, 61), width=2)
     q = ease((t - 0.45) / 0.35)
     frac = steps[0][1]
@@ -65,7 +65,7 @@ def end_card(d, t):
     d.text((60, 110), "Read less.", font=font(54, True), fill=FG)
     d.text((60, 190), "7%  /  1%", font=font(96, True), fill=YELLOW if p > 0.5 else DIM)
     d.text((60, 320), "of the characters.", font=font(40, True), fill=GREEN)
-    d.text((60, 392), "Zuma MCP  -  peek_file / read_section / summarize_log", font=font(18), fill=DIM)
+    d.text((60, 392), "ContextTrim  -  contexttrim_read / contexttrim_verify", font=font(18), fill=DIM)
 
 
 frames, durations = [], []

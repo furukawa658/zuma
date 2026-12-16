@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none" role="img" aria-label="Zuma lightning over a sunset city">
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none" role="img" aria-label="ContextTrim lightning over a sunset city">
   <defs>
     <clipPath id="frame"><rect x="6" y="6" width="244" height="244" rx="48" /></clipPath>
     <linearGradient id="sky" x1="128" y1="6" x2="128" y2="250" gradientUnits="userSpaceOnUse"><stop stop-color="#11162F" /><stop offset="0.38" stop-color="#4B315B" /><stop offset="0.66" stop-color="#C55D73" /><stop offset="0.84" stop-color="#F2A36D" /><stop offset="1" stop-color="#2B1B39" /></linearGradient>

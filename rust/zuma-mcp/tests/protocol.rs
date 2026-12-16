@@ -75,7 +75,7 @@ fn array_tool_parameters_define_items() {
         initialize_response["result"]["instructions"]
             .as_str()
             .unwrap()
-            .contains("zuma_task")
+            .contains("contexttrim_task")
     );
     let list_response = responses
         .iter()
@@ -84,35 +84,35 @@ fn array_tool_parameters_define_items() {
     let tools = list_response["result"]["tools"].as_array().unwrap();
     assert_eq!(tools.len(), 7);
     for name in [
-        "zuma_task",
-        "zuma_shell",
-        "zuma_execute",
-        "zuma_read",
-        "zuma_context",
-        "zuma_gate",
-        "zuma_handoff",
+        "contexttrim_task",
+        "contexttrim_shell",
+        "contexttrim_verify",
+        "contexttrim_read",
+        "contexttrim_evidence",
+        "contexttrim_guard",
+        "contexttrim_handoff",
     ] {
         assert!(tools.iter().any(|tool| tool["name"] == name), "missing router {name}");
     }
     for name in [
-        "zuma_task",
-        "zuma_shell",
-        "zuma_execute",
-        "zuma_read",
-        "zuma_context",
-        "zuma_gate",
-        "zuma_handoff",
+        "contexttrim_task",
+        "contexttrim_shell",
+        "contexttrim_verify",
+        "contexttrim_read",
+        "contexttrim_evidence",
+        "contexttrim_guard",
+        "contexttrim_handoff",
     ] {
         let tool = tools.iter().find(|tool| tool["name"] == name).unwrap();
         assert_eq!(tool["inputSchema"]["properties"]["operation"]["type"], "string", "{name} must route by operation");
     }
     assert!(
         tools.iter().all(|tool| !tool["name"].as_str().unwrap().starts_with("run_")),
-        "legacy run_* tools must be hidden behind zuma_execute"
+        "legacy run_* tools must be hidden behind contexttrim_verify"
     );
     let execute = tools
         .iter()
-        .find(|tool| tool["name"] == "zuma_execute")
+        .find(|tool| tool["name"] == "contexttrim_verify")
         .unwrap();
     assert_eq!(execute["inputSchema"]["properties"]["operation"]["type"], "string");
     assert_eq!(execute["inputSchema"]["properties"]["regressionsOnly"]["type"], "boolean");
@@ -165,7 +165,7 @@ fn initializes_and_calls_file_tools() {
         .iter()
         .find(|response| response["id"] == 1)
         .expect("initialize response should be returned");
-    assert_eq!(initialize["result"]["serverInfo"]["name"], "Zuma");
+    assert_eq!(initialize["result"]["serverInfo"]["name"], "ContextTrim");
     let tool_response = responses
         .iter()
         .find(|response| response["id"] == 2)
@@ -238,8 +238,8 @@ fn applies_output_budget_through_the_public_gate_router() {
 
     let responses = call(&[
         serde_json::json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": { "name": "test", "version": "1" } } }),
-        serde_json::json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "zuma_gate", "arguments": { "operation": "set_budget", "budgetChars": 10, "budgetUnit": "characters" } } }),
-        serde_json::json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "zuma_read", "arguments": { "operation": "peek_file", "path": path.to_string_lossy() } } }),
+        serde_json::json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "contexttrim_guard", "arguments": { "operation": "set_budget", "budgetChars": 10, "budgetUnit": "characters" } } }),
+        serde_json::json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "contexttrim_read", "arguments": { "operation": "peek_file", "path": path.to_string_lossy() } } }),
     ]);
 
     assert_eq!(tool_payload(&responses, 2)["status"], "set");
@@ -391,7 +391,7 @@ fn prepares_a_bounded_handoff_from_a_synthetic_session() {
         serde_json::json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": { "name": "test", "version": "1" } } }),
         serde_json::json!({ "jsonrpc": "2.0", "method": "notifications/initialized", "params": {} }),
         serde_json::json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {} }),
-        serde_json::json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "zuma_handoff", "arguments": { "operation": "prepare", "sessionPath": session.to_string_lossy(), "workingDirectory": root.to_string_lossy(), "nextActionHint": long_next_action, "maxChars": 1000 } } }),
+        serde_json::json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "contexttrim_handoff", "arguments": { "operation": "prepare", "sessionPath": session.to_string_lossy(), "workingDirectory": root.to_string_lossy(), "nextActionHint": long_next_action, "maxChars": 1000 } } }),
     ]);
 
     let tools = responses
@@ -400,7 +400,7 @@ fn prepares_a_bounded_handoff_from_a_synthetic_session() {
         .unwrap()["result"]["tools"]
         .as_array()
         .unwrap();
-    assert!(tools.iter().any(|tool| tool["name"] == "zuma_handoff"));
+    assert!(tools.iter().any(|tool| tool["name"] == "contexttrim_handoff"));
     let payload = tool_payload(&responses, 3);
     assert_eq!(payload["status"], "success");
     assert!(
@@ -452,7 +452,7 @@ fn measures_bounded_handoff_compression_for_a_large_session() {
     let responses = call(&[
         serde_json::json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": { "name": "test", "version": "1" } } }),
         serde_json::json!({ "jsonrpc": "2.0", "method": "notifications/initialized", "params": {} }),
-        serde_json::json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "zuma_handoff", "arguments": { "operation": "prepare", "sessionPath": session.to_string_lossy(), "workingDirectory": root.to_string_lossy(), "nextActionHint": "Continue with the implementation", "maxChars": 6000 } } }),
+        serde_json::json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "contexttrim_handoff", "arguments": { "operation": "prepare", "sessionPath": session.to_string_lossy(), "workingDirectory": root.to_string_lossy(), "nextActionHint": "Continue with the implementation", "maxChars": 6000 } } }),
     ]);
     let payload = tool_payload(&responses, 2);
     let source_bytes = payload["sourceBytes"].as_u64().unwrap();
@@ -497,7 +497,7 @@ fn requires_explicit_handoff_selection_and_rejects_disabled_or_invalid_sessions(
         serde_json::json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": { "name": "test", "version": "1" } } }),
         serde_json::json!({ "jsonrpc": "2.0", "method": "notifications/initialized", "params": {} }),
     ];
-    let candidate_request = serde_json::json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "zuma_handoff", "arguments": { "operation": "prepare" } } });
+    let candidate_request = serde_json::json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "contexttrim_handoff", "arguments": { "operation": "prepare" } } });
     let candidate_responses = call_with_environment(
         &[common[0].clone(), common[1].clone(), candidate_request],
         &[("ZUMA_CHAT_STORAGE_ROOT", root.to_str().unwrap())],
@@ -508,7 +508,7 @@ fn requires_explicit_handoff_selection_and_rejects_disabled_or_invalid_sessions(
     assert_eq!(candidates["candidates"].as_array().unwrap().len(), 2);
     assert!(candidates.get("handoffText").is_none());
 
-    let scoped_request = serde_json::json!({ "jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": { "name": "zuma_handoff", "arguments": { "operation": "prepare", "workingDirectory": scope_one.to_string_lossy() } } });
+    let scoped_request = serde_json::json!({ "jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": { "name": "contexttrim_handoff", "arguments": { "operation": "prepare", "workingDirectory": scope_one.to_string_lossy() } } });
     let scoped_responses = call_with_environment(
         &[common[0].clone(), common[1].clone(), scoped_request],
         &[("ZUMA_CHAT_STORAGE_ROOT", root.to_str().unwrap())],
@@ -519,7 +519,7 @@ fn requires_explicit_handoff_selection_and_rejects_disabled_or_invalid_sessions(
 
     let usage_root = root.join("tmp");
     std::fs::create_dir_all(&usage_root).unwrap();
-    let selected_request = serde_json::json!({ "jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": { "name": "zuma_handoff", "arguments": { "operation": "prepare", "sessionId": "one", "workingDirectory": scope_one.to_string_lossy() } } });
+    let selected_request = serde_json::json!({ "jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": { "name": "contexttrim_handoff", "arguments": { "operation": "prepare", "sessionId": "one", "workingDirectory": scope_one.to_string_lossy() } } });
     let selected_responses = call_with_environment(
         &[common[0].clone(), common[1].clone(), selected_request],
         &[("ZUMA_CHAT_STORAGE_ROOT", root.to_str().unwrap()), ("TEMP", usage_root.to_str().unwrap()), ("TMP", usage_root.to_str().unwrap())],
@@ -528,10 +528,10 @@ fn requires_explicit_handoff_selection_and_rejects_disabled_or_invalid_sessions(
     let usage = std::fs::read_to_string(usage_root.join("inazuma-pwsh-logs/usage.jsonl")).unwrap();
     assert!(usage.lines().any(|line| {
         let value: Value = serde_json::from_str(line).unwrap();
-        value["tool"] == "zuma_handoff" && value["sourceBytes"].as_u64().unwrap_or(0) > 0 && value["responseBytes"].as_u64().unwrap_or(0) > 0
+        value["tool"] == "contexttrim_handoff" && value["sourceBytes"].as_u64().unwrap_or(0) > 0 && value["responseBytes"].as_u64().unwrap_or(0) > 0
     }));
 
-    let disabled_request = serde_json::json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "zuma_handoff", "arguments": { "operation": "prepare", "sessionPath": invalid.to_string_lossy() } } });
+    let disabled_request = serde_json::json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "contexttrim_handoff", "arguments": { "operation": "prepare", "sessionPath": invalid.to_string_lossy() } } });
     let disabled_responses = call_with_environment(
         &[common[0].clone(), common[1].clone(), disabled_request],
         &[("ZUMA_HANDOFF_ENABLED", "false")],
@@ -540,7 +540,7 @@ fn requires_explicit_handoff_selection_and_rejects_disabled_or_invalid_sessions(
     assert_eq!(disabled["status"], "error");
     assert!(disabled["message"].as_str().unwrap().contains("disabled"));
 
-    let invalid_request = serde_json::json!({ "jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": { "name": "zuma_handoff", "arguments": { "operation": "prepare", "sessionPath": invalid.to_string_lossy() } } });
+    let invalid_request = serde_json::json!({ "jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": { "name": "contexttrim_handoff", "arguments": { "operation": "prepare", "sessionPath": invalid.to_string_lossy() } } });
     let invalid_responses = call(&[common[0].clone(), common[1].clone(), invalid_request]);
     let invalid_payload = tool_payload(&invalid_responses, 4);
     assert_eq!(invalid_payload["status"], "error");

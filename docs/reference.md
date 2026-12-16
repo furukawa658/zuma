@@ -1,4 +1,4 @@
-# Zuma MCP reference
+# ContextTrim reference
 
 ## Task anchor
 
@@ -6,7 +6,7 @@ At the start of a substantial task, call `set_task_anchor` with `goal`, `target`
 
 The active anchor is attached to subsequent tool responses. Calls that expose `path`, `tracePath`, `workingDirectory`, or `pythonPath` are checked against `allowedPaths`; an outside path adds `scopeWarnings` to `taskAnchor`. This is a scope reminder, not an authorization boundary. PowerShell scripts are not parsed for embedded paths.
 
-Anchor state is process-local memory. It is not written to disk, uploaded, or copied into chat-handoff logs. `get_task_anchor` returns the active state and `clear_task_anchor` removes it. Only one anchor is active in a Zuma server process, identified by its supplied `sessionId`; clients sharing one process must update or clear the anchor deliberately when switching tasks.
+Anchor state is process-local memory. It is not written to disk, uploaded, or copied into chat-handoff logs. `get_task_anchor` returns the active state and `clear_task_anchor` removes it. Only one anchor is active in a ContextTrim server process, identified by its supplied `sessionId`; clients sharing one process must update or clear the anchor deliberately when switching tasks.
 
 ## Sessions and output
 
@@ -50,7 +50,7 @@ On Windows, the Rust front end uses a separate compatibility server process for 
 
 `prepare_handoff` is available in the Rust front end and disabled unless `inazumaPwsh.handoff.enabled` is true. A call without `sessionId` or `sessionPath` returns up to 50 candidates from the active single-root or multi-root workspace and `selectionRequired: true`; the server never silently chooses the newest chat. A selected file must be an absolute `.jsonl` path of at most 50 MB.
 
-The parser accepts the current VS Code `kind: 0` initial state, `kind: 1` replacement events, and `kind: 2` array-append events. Unsupported shapes and malformed lines fail with a line-numbered error. The response contains only a bounded goal, recent user instructions, compact Git status and hunk headers, the latest verification summary, and the explicitly supplied `nextActionHint`. It does not read an unsent `inputState.inputText` as the next action. Credential-like values and URL queries are redacted before formatting. Handoff text defaults to 6,000 characters and is not written to disk by Zuma. Source and response bytes are recorded in `usage.jsonl` for path and session-ID selection.
+The parser accepts the current VS Code `kind: 0` initial state, `kind: 1` replacement events, and `kind: 2` array-append events. Unsupported shapes and malformed lines fail with a line-numbered error. The response contains only a bounded goal, recent user instructions, compact Git status and hunk headers, the latest verification summary, and the explicitly supplied `nextActionHint`. It does not read an unsent `inputState.inputText` as the next action. Credential-like values and URL queries are redacted before formatting. Handoff text defaults to 6,000 characters and is not written to disk by ContextTrim. Source and response bytes are recorded in `usage.jsonl` for path and session-ID selection.
 
 The C# compatibility core records compact verification summaries separately from tool output. Entries contain only workspace, time, tool, status, failure count, the first location and message, and report paths. Rust reads the last entry matching the requested workspace; full logs remain available only through their existing paths.
 
@@ -70,7 +70,7 @@ The circuit breaker records a normalized command, a structured failure signature
 
 When `skipRedPhase` is true, a test run is blocked if Git reports only test-file changes. The setting is false by default because reproduction tests, test infrastructure, and test-only corrections are legitimate full workflows.
 
-VS Code exposes these settings under `inazumaPwsh.executionGuard.*`. The status bar shows the current mode or `Breaker tripped`; **Zuma MCP: Reset Execution Gate** restarts the server definition to obtain an empty process history. The server also writes minimal state to `%TEMP%/inazuma-pwsh-logs/execution-gate.json` for status display. This file contains mode and tripped workspace keys, not command output.
+VS Code exposes these settings under `inazumaPwsh.executionGuard.*`. The status bar shows the current mode or `Breaker tripped`; **ContextTrim: Reset Execution Gate** restarts the server definition to obtain an empty process history. The server also writes minimal state to `%TEMP%/inazuma-pwsh-logs/execution-gate.json` for status display. This file contains mode and tripped workspace keys, not command output.
 
 ## File-reading tools
 
@@ -94,7 +94,7 @@ Capsule IDs derive from kind and content. Saving identical evidence returns the 
 
 `query_capsule` accepts a line range or a case-insensitive regular expression with a 100 ms timeout. `onlyUnseen` defaults to true and omits lines already returned for the same capsule in this server process. `baseCapsuleId` returns the suffix beginning at the first line that differs from the earlier capsule when no explicit range is supplied. `maxChars` is clamped from 1,000 through 50,000 and `hasMore`/`nextLine` support continuation.
 
-Capsules are plaintext and use the current user's filesystem permissions. A body matching a credential-like assignment, bearer token, or URL query returns `status: "sensitive"` with an empty `matches` array instead of source content. Do not store content that must not remain on the local machine; Zuma does not encrypt capsule files.
+Capsules are plaintext and use the current user's filesystem permissions. A body matching a credential-like assignment, bearer token, or URL query returns `status: "sensitive"` with an empty `matches` array instead of source content. Do not store content that must not remain on the local machine; ContextTrim does not encrypt capsule files.
 
 ## Context engine
 
@@ -108,7 +108,7 @@ Context records are workspace-scoped JSONL files under `%TEMP%/inazuma-pwsh-cont
 
 ## Safety and logs
 
-Scripts run with the current user's permissions. Zuma MCP is not a security sandbox, and syntax checks do not restrict unauthorized system operations. Connect only trusted local clients, and do not put credentials in scripts. Avoid interactive commands, GUI prompts, authentication prompts, and elevation requests.
+Scripts run with the current user's permissions. ContextTrim is not a security sandbox, and syntax checks do not restrict unauthorized system operations. Connect only trusted local clients, and do not put credentials in scripts. Avoid interactive commands, GUI prompts, authentication prompts, and elevation requests.
 
 Cancellation and timeouts request PowerShell to stop. An uninterruptible .NET call can continue after the response; its session remains unavailable while stopping. After a 10-second stop grace period, the server terminates the worker and its process tree (Windows Job Object on Windows, `Process.Kill(entireProcessTree)` on Linux/macOS); session state is lost. On Linux/macOS there is no Job Object, so workers may be orphaned if the server process crashes. Diagnostic tools also use a Windows Job Object on cancellation or timeout. The extension requests shutdown when its parent extension host exits.
 

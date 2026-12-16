@@ -2154,12 +2154,10 @@ process.exitCode = 1;
             protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'pwsh-path-test', version: '1' }
         } }) + '\n');
     });
-    await check('invalid explicit pwsh path explains the fix', async () => {
+    await check('invalid explicit pwsh path does not prevent startup', async () => {
         const started = await startWith({ ...process.env, INAZUMA_PWSH_PATH: path.join(fixture, 'missing', 'pwsh.exe') });
-        assert.equal(started.started, false, started.output);
-        assert.equal(started.code, 1, started.output);
-        assert.match(started.output, /InazumaPwsh cannot start: .*inazumaPwsh\.pwshPath/);
-        assert.doesNotMatch(started.output, /Unhandled exception/);
+        assert.equal(started.started, true, started.output);
+        assert.doesNotMatch(started.output, /InazumaPwsh cannot start|Unhandled exception/);
     });
     if (process.platform === 'win32') {
         await check('Windows finds pwsh outside PATH', async () => {

@@ -1,17 +1,17 @@
-# Zuma - Context & Token Saver for Copilot & Claude
+# ContextTrim - AI Context & Log Compressor
 
 [Japanese README](https://github.com/furukawa658/zuma/blob/main/vscode-extension/README.ja.md)
 
-**Stop AI coding agents from filling the context window with huge build logs and repeated fix loops.**
+**Keep AI coding agents focused by trimming large logs, file reads, and repeated failures.**
 
-![Zuma reduces a 137,000-character log to a compact diagnostic and matching Git diff](https://raw.githubusercontent.com/furukawa658/zuma/main/vscode-extension/media/context-to-fix.gif)
+![ContextTrim reduces a 137,000-character log to a compact diagnostic and matching Git diff](https://raw.githubusercontent.com/furukawa658/zuma/main/vscode-extension/media/context-to-fix.gif)
 
-Zuma keeps Copilot and Claude Code focused on the failure that matters. In the packaged 137,000-character benchmark, it returns about 1% of the source, including the likely implementation symbol and matching Git diff. A circuit breaker can stop the agent when the same command, failure, and diff repeat.
+ContextTrim keeps Copilot and Claude Code focused on the failure that matters. In the packaged 137,000-character benchmark, it returns about 1% of the source, including the likely implementation symbol and matching Git diff. A circuit breaker can stop the agent when the same command, failure, and diff repeat.
 
 - **Compress large diagnostics:** Return a bounded result instead of replaying a complete build or test log.
 - **Read only relevant code:** Inspect outlines, symbols, line ranges, and matching Git diff hunks.
 - **Stop repeated fixes:** Block an unchanged failure-and-diff loop before it consumes more context.
-- **Run locally:** The Rust-first core uses no Zuma-operated external service, and PowerShell is optional for non-shell tools.
+- **Run locally:** The Rust-first core uses no ContextTrim-operated external service, and PowerShell is optional for non-shell tools.
 
 [Install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.inazuma-pwsh) | [GitHub Releases](https://github.com/furukawa658/zuma/releases) | [Japanese README](https://github.com/furukawa658/zuma/blob/main/vscode-extension/README.ja.md)
 
@@ -19,12 +19,12 @@ Zuma keeps Copilot and Claude Code focused on the failure that matters. In the p
 
 These tests compare returned response characters with source characters. They are not whole-chat token or billing measurements.
 
-| Scenario | Raw source | Zuma response | Returned |
+| Scenario | Raw source | ContextTrim response | Returned |
 | --- | ---: | --- | ---: |
 | 137,000-character execution log | 137,000 chars | `summarize_log` | **1%** (about 1,370) |
 | Appended one-line log delta | 137,000+ chars | `query_capsule` | **0.125%** |
 | 68,000-character Markdown design | 68,000 chars | `peek_file` | **7%** (about 4,760) |
-| 300 KB chat session handoff | 300 KB | `zuma_handoff` | **under 2%** (capped at 6,000) |
+| 300 KB chat session handoff | 300 KB | `contexttrim_handoff` | **under 2%** (capped at 6,000) |
 
 ## Quick start
 
@@ -35,7 +35,7 @@ ext install ShunsukeF.inazuma-pwsh
 ```
 
 1. Trust the workspace, start the MCP server, and approve its tools.
-2. Run **Zuma MCP: Setup Agent Instructions**.
+2. Run **ContextTrim: Setup Agent Instructions**.
 3. Build or test normally. A failed structured result can include `diagnosticContext`, `code`, and `gitDiff`.
 
 The extension registers its platform binary, MCP provider, and PowerShell worker automatically.
@@ -44,12 +44,12 @@ The extension registers its platform binary, MCP provider, and PowerShell worker
 
 1. Download the matching platform VSIX from [GitHub Releases](https://github.com/furukawa658/zuma/releases) and extract it.
 2. Keep the files together under `server/<runtime>/`.
-3. Register the executable with `claude mcp add zuma -- /absolute/path/to/InazumaPwsh` (`InazumaPwsh.exe` on Windows).
-4. Add the routing rules from **Zuma MCP: Setup Agent Instructions** to `CLAUDE.md`.
+3. Register the executable with `claude mcp add contexttrim -- /absolute/path/to/InazumaPwsh` (`InazumaPwsh.exe` on Windows).
+4. Add the routing rules from **ContextTrim: Setup Agent Instructions** to `CLAUDE.md`.
 
-PowerShell 7 is optional. Only `zuma_shell` requires it; file reading, diagnostics, and other tools remain available without `pwsh`.
+PowerShell 7 is optional. Only `contexttrim_shell` requires it; file reading, diagnostics, and other tools remain available without `pwsh`.
 
-## Why choose Zuma
+## Why choose ContextTrim
 
 - **Fix from the first failure.** Attach the likely production symbol and matching Git diff hunk instead of asking the agent to read the whole failure path.
 - **Read exactly what matters.** Inspect outlines, symbols, line ranges, grouped log errors, and bounded evidence capsules.
@@ -63,7 +63,7 @@ PowerShell 7 is optional. Only `zuma_shell` requires it; file reading, diagnosti
 
 ## Measured context reduction
 
-On a 137,000-character log, Zuma returned a `store_capsule` response of 0.318% of the source size and a Delta Context response of 0.125% after the log grew by one line. The 1.0 Context API exposes seven purpose-based routers and preserves direct compatibility calls for existing clients. The packaged smoke test checks capsule budgets, context storage, compilation, parallel execution, cancellation, build, handoff, and parent lifetime.
+On a 137,000-character log, ContextTrim returned a `store_capsule` response of 0.318% of the source size and a Delta Context response of 0.125% after the log grew by one line. The 2.0 API exposes seven purpose-based routers and preserves direct compatibility calls for the internal C# actions. The packaged smoke test checks capsule budgets, context storage, compilation, parallel execution, cancellation, build, handoff, and parent lifetime.
 
 These figures measure serialized MCP response characters against source characters. They are reproducible response-budget checks, not whole-chat token or billing measurements. The packaged real-smoke test, which CI runs on Windows, Linux, and macOS, fails if the initial response reaches 5% of the source or the delta response reaches 1%.
 
@@ -74,32 +74,32 @@ These figures measure serialized MCP response characters against source characte
 
 | Router | Operations |
 | --- | --- |
-| `zuma_task` | `set`, `get`, `clear` |
-| `zuma_shell` | `execute`, `reset_session`, `list_sessions` |
-| `zuma_execute` | `verify_all`, build, test, lint, type-check, and affected-test runners |
-| `zuma_read` | File outlines, sections, symbols, log summaries, file search, and trace inspection |
-| `zuma_context` | Capsules, semantic Git diff, context memory, compilation, and read planning |
-| `zuma_gate` | `get`, `set`, `reset` execution-loop protection and `set_budget`, `clear_budget` output budgets |
-| `zuma_handoff` | `prepare` a bounded chat handoff |
+| `contexttrim_task` | `set`, `get`, `clear` |
+| `contexttrim_shell` | `execute`, `reset_session`, `list_sessions` |
+| `contexttrim_verify` | `verify_all`, build, test, lint, type-check, and affected-test runners |
+| `contexttrim_read` | File outlines, sections, symbols, log summaries, file search, and trace inspection |
+| `contexttrim_evidence` | Capsules, semantic Git diff, context memory, compilation, and read planning |
+| `contexttrim_guard` | `get`, `set`, `reset` execution-loop protection and `set_budget`, `clear_budget` output budgets |
+| `contexttrim_handoff` | `prepare` a bounded chat handoff |
 
-The existing direct tool names remain callable for compatibility. New clients should use the routers and pass the operation that selects the implementation.
+Clients should use the routers and pass the operation that selects the internal implementation.
 
 
 ### Task anchor
 
 | Tool | Purpose |
 | --- | --- |
-| `set_task_anchor` | Register the current goal, target, acceptance criteria, out-of-scope items, and absolute allowed paths. Zuma appends the anchor to later tool responses. |
+| `set_task_anchor` | Register the current goal, target, acceptance criteria, out-of-scope items, and absolute allowed paths. ContextTrim appends the anchor to later tool responses. |
 | `get_task_anchor` | Return the active task anchor. |
 | `clear_task_anchor` | Clear the active task anchor after the task is complete or when a new unrelated task starts. |
 
-Set an anchor once at the start of a substantial task and update it when the goal or scope changes. Path-bearing tool calls outside `allowedPaths` return a `scopeWarnings` entry; this is a reminder, not a filesystem sandbox. Anchor state stays in the Zuma server process and is not persisted with the chat or included in handoff logs.
+Set an anchor once at the start of a substantial task and update it when the goal or scope changes. Path-bearing tool calls outside `allowedPaths` return a `scopeWarnings` entry; this is a reminder, not a filesystem sandbox. Anchor state stays in the ContextTrim server process and is not persisted with the chat or included in handoff logs.
 
 ### Verification and Output Budget
 
-Call `zuma_execute` with `operation: verify_all` to select supported checks from tracked and untracked Git changes. Zuma runs applicable .NET, TypeScript, Rust, and affected-test steps in order and returns the first failed step with a compact summary of earlier results.
+Call `contexttrim_verify` with `operation: verify_all` to select supported checks from tracked and untracked Git changes. ContextTrim runs applicable .NET, TypeScript, Rust, and affected-test steps in order and returns the first failed step with a compact summary of earlier results.
 
-Call `zuma_gate` with `operation: set_budget` and a positive `budgetChars` value to track this task's returned characters. Ordinary tool responses include remaining characters and warning level. At 20% remaining Zuma warns, at 10% it recommends handoff, and after exhaustion it omits response details. Use `clear_budget` to finish the budget period.
+Call `contexttrim_guard` with `operation: set_budget` and a positive `budgetChars` value to track this task's returned characters. Ordinary tool responses include remaining characters and warning level. At 20% remaining ContextTrim warns, at 10% it recommends handoff, and after exhaustion it omits response details. Use `clear_budget` to finish the budget period.
 
 ### Execution Gate
 
@@ -174,9 +174,9 @@ Context records are local plaintext JSONL files separated by workspace hash unde
 
 | Tool | Operation | Purpose |
 | --- | --- | --- |
-| `zuma_handoff` | `prepare` | Replays an explicitly selected VS Code chat session and returns a bounded local summary with Git state, the latest Zuma verification, and the next action. |
+| `contexttrim_handoff` | `prepare` | Replays an explicitly selected VS Code chat session and returns a bounded local summary with Git state, the latest ContextTrim verification, and the next action. |
 
-Handoff access is disabled by default. Enable `inazumaPwsh.handoff.enabled` in a trusted workspace, then call `zuma_handoff` with `operation: prepare` without a session to list candidates. Select one `sessionId` or `sessionPath` for a second call and pass `nextActionHint`. Zuma does not read an unsent editor draft as the next action, never silently chooses the newest chat, and never saves the handoff unless a client explicitly keeps the returned text.
+Handoff access is disabled by default. Enable `inazumaPwsh.handoff.enabled` in a trusted workspace, then call `contexttrim_handoff` with `operation: prepare` without a session to list candidates. Select one `sessionId` or `sessionPath` for a second call and pass `nextActionHint`. ContextTrim does not read an unsent editor draft as the next action, never silently chooses the newest chat, and never saves the handoff unless a client explicitly keeps the returned text.
 
 ### Native Rust + C# Architecture
 
@@ -190,44 +190,44 @@ Clients using MCP protocol revision `2026-07-28` and the `io.modelcontextprotoco
 
 ## Try it in a chat
 
-After installing the extension and approving its MCP tools, ask your agent to use Zuma MCP. For example:
+After installing the extension and approving its MCP tools, ask your agent to use ContextTrim. For example:
 
-- "Use a dedicated Zuma MCP session for this chat. Set a task anchor for the target, acceptance criteria, and allowed paths. Load my module, then reuse it for the next commands."
-- "Build this .NET project with Zuma MCP. Keep the task anchor focused on this build, then show the compiler errors first and consult the full log if compilation is outside the report."
+- "Use a dedicated ContextTrim session for this chat. Set a task anchor for the target, acceptance criteria, and allowed paths. Load my module, then reuse it for the next commands."
+- "Build this .NET project with ContextTrim. Keep the task anchor focused on this build, then show the compiler errors first and consult the full log if compilation is outside the report."
 - "Run this project's Playwright tests and summarize the failures and available trace paths."
 - "Inspect this Playwright trace for failed actions, HTTP errors, and console errors."
-- "Run the pytest suite with Zuma MCP and fix the first failure."
-- "Run `bun test` with Zuma MCP and show me the failing files and lines."
-- "Run Vitest with Zuma MCP for `src/utils` only and explain why the import failed."
-- "Peek at this design document with Zuma MCP, then read only the section about approvals."
+- "Run the pytest suite with ContextTrim and fix the first failure."
+- "Run `bun test` with ContextTrim and show me the failing files and lines."
+- "Run Vitest with ContextTrim for `src/utils` only and explain why the import failed."
+- "Peek at this design document with ContextTrim, then read only the section about approvals."
 - "Read the `RunAsync` symbol in this C# file, then fix the cancellation path."
-- "Summarize the errors in this build log with Zuma MCP before opening it."
+- "Summarize the errors in this build log with ContextTrim before opening it."
 - "List safe chat-handoff candidates, let me choose one, then prepare the next chat context."
 
 The agent must choose and reuse a unique `sessionId` to keep chat state separate. Trace inspection complements browser-based visual checks; it does not verify how a page looks.
 
 ## Recent highlights
 
-- **1.3.x:** Repositioned Zuma around measured context savings, added a PowerShell-free Rust core, predictive impact context, and packaged comparison media.
+- **2.0.0:** Renamed the public product to ContextTrim and replaced the seven Zuma tool names with descriptive ContextTrim routers.
+- **1.3.x:** Added measured context savings, a PowerShell-free Rust core, predictive impact context, and packaged comparison media.
 - **1.2.x:** Added workspace-scoped handoff, predictive failure diagnostics, agent-instruction setup, and visible loop protection.
-- **1.0.x-1.1.x:** Consolidated the public surface into seven purpose-based routers, added ordered verification, and enforced output budgets.
 
 See [CHANGELOG.md](https://github.com/furukawa658/zuma/blob/main/CHANGELOG.md) for the full release history.
 
 ## Requirements and installation
 
 - VS Code 1.101 or later. Windows x64 is the verified platform; Linux (x64, arm64) and macOS (x64, arm64) are supported but experimental (see "Notes").
-- PowerShell 7 (`pwsh.exe` on Windows, `pwsh` on Linux/macOS) is optional. It is resolved only on the first `zuma_shell` call. The server searches `PATH` and standard install locations, or uses the `inazumaPwsh.pwshPath` setting / `INAZUMA_PWSH_PATH`. When unavailable, non-shell tools continue to work and `zuma_shell` returns `PWSH_NOT_FOUND` with installation guidance.
+- PowerShell 7 (`pwsh.exe` on Windows, `pwsh` on Linux/macOS) is optional. It is resolved only on the first `contexttrim_shell` call. The server searches `PATH` and standard install locations, or uses the `inazumaPwsh.pwshPath` setting / `INAZUMA_PWSH_PATH`. When unavailable, non-shell tools continue to work and `contexttrim_shell` returns `PWSH_NOT_FOUND` with installation guidance.
 - The extension bundles the server binary and the worker script (`powershell-worker.ps1`). The worker script runs under the external PowerShell 7 process to manage session runspaces.
 - A trusted workspace. The extension runs in the local extension host, including when a remote workspace is open; it does not switch to the remote shell or filesystem.
 - Install the VSIX for your platform (win32-x64, linux-x64, linux-arm64, darwin-x64 or darwin-arm64) using **Extensions: Install from VSIX** or from the Visual Studio Code Marketplace. The extension registers its MCP server automatically; no `mcp.json` entry is required. Follow VS Code's prompts to trust the workspace, start the server, and approve tool calls.
 - Build diagnostics require the .NET SDK; Playwright diagnostics require Node.js and a locally installed Playwright package. `run_bun_test` requires Bun on `PATH`, `run_pytest` requires a Python interpreter with pytest installed, and `run_vitest` requires Node.js and a locally installed Vitest package.
 
-The Zuma project code is licensed under the MIT License, copyright 2026 Shunsuke F. Bundled third-party components retain their own licenses; see `LICENSE` and `THIRD-PARTY-NOTICES.txt` for details. Repository: https://github.com/furukawa658/zuma
+The ContextTrim project code is licensed under the MIT License, copyright 2026 Shunsuke F. Bundled third-party components retain their own licenses; see `LICENSE` and `THIRD-PARTY-NOTICES.txt` for details. Repository: https://github.com/furukawa658/zuma
 
 ## Notes
 
-- Zuma was formerly InazumaPwsh. The Marketplace extension ID (`ShunsukeF.inazuma-pwsh`), setting keys (`inazumaPwsh.*`), environment variables, executable names, and log folder keep their `inazuma` names for compatibility.
+- ContextTrim was formerly Zuma and InazumaPwsh. The Marketplace extension ID (`ShunsukeF.inazuma-pwsh`), setting keys (`inazumaPwsh.*`), environment variables, executable names, and log folder retain their earlier identifiers so existing installations continue to update.
 - Linux and macOS are experimental. On Linux/macOS there is no Job Object, so workers may be orphaned if the server process crashes.
 - Details on sessions, output limits, cancellation, execution gates, and building from source are in [docs/reference.md](https://github.com/furukawa658/zuma/blob/main/docs/reference.md).
 
@@ -242,7 +242,7 @@ Timeouts, `compactResponse`, Python standard input, MCP Tasks, execution gates, 
 
 ### Safety and logs
 
-Scripts run with the current user's permissions. Zuma MCP is not a security sandbox, and syntax checks do not restrict unauthorized system operations. Connect only trusted local clients, and do not put credentials in scripts. Avoid interactive commands, GUI prompts, authentication prompts, and elevation requests.
+Scripts run with the current user's permissions. ContextTrim is not a security sandbox, and syntax checks do not restrict unauthorized system operations. Connect only trusted local clients, and do not put credentials in scripts. Avoid interactive commands, GUI prompts, authentication prompts, and elevation requests.
 
 Full logs are saved as UTF-8 under `%TEMP%/inazuma-pwsh-logs/`. `fullLogPath` identifies an execution log; `fullReportPath`, when present, identifies detailed structured diagnostics. Logs older than 3 days, or beyond 200 MB in total, are deleted at server startup, and they may contain sensitive output. Review and remove them when no longer needed.
 

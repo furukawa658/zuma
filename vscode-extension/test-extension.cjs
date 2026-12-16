@@ -88,7 +88,7 @@ async function main() {
     sandbox.module.exports.activate(context);
     assert.equal(context.subscriptions[0], disposable);
     const [definition] = provider.provideMcpServerDefinitions();
-    assert.equal(definition.label, 'Zuma');
+    assert.equal(definition.label, 'ContextTrim');
     assert.equal(definition.version, manifest.version);
     assert.equal(definition.args.join(' '), `--parent-pid ${process.pid}`);
     assert.equal(JSON.stringify(definition.env), JSON.stringify({
@@ -105,9 +105,10 @@ async function main() {
     assert.ok(fs.statSync(definition.command).size > 0);
     assert.ok(fs.statSync(path.join(__dirname, manifest.icon)).size > 0);
     assert.equal(manifest.capabilities.untrustedWorkspaces.supported, false);
-    assert.equal(manifest.version, '1.3.8');
-    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'rust', 'zuma-mcp', 'Cargo.toml'), 'utf8').includes('version = "1.3.8"'));
-    assert.equal(manifest.displayName, 'Zuma - Context & Token Saver for Copilot & Claude');
+    assert.equal(manifest.version, '2.0.0');
+    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'rust', 'zuma-mcp', 'Cargo.toml'), 'utf8').includes('version = "2.0.0"'));
+    assert.equal(manifest.displayName, 'ContextTrim - AI Context & Log Compressor');
+    assert.equal(manifest.name, 'inazuma-pwsh');
     assert.equal(manifest.publisher, 'ShunsukeF');
     assert.equal(manifest.repository?.url, 'https://github.com/furukawa658/zuma.git');
     assert.equal(manifest.bugs?.url, 'https://github.com/furukawa658/zuma/issues');
@@ -123,7 +124,7 @@ async function main() {
     const japaneseReadme = fs.readFileSync(path.join(__dirname, 'README.ja.md'), 'utf8');
     assert.ok(readme.includes('[Japanese README](https://github.com/furukawa658/zuma/blob/main/vscode-extension/README.ja.md)'));
     assert.ok(japaneseReadme.includes('English README'));
-    const firstImage = readme.indexOf('![Zuma reduces a 137,000-character log');
+    const firstImage = readme.indexOf('![ContextTrim reduces a 137,000-character log');
     assert.ok(readme.includes('Run locally:'));
     assert.ok(firstImage >= 0 && firstImage < readme.indexOf('## Measured context savings'));
     assert.ok(readme.includes('raw.githubusercontent.com/furukawa658/zuma/main/'));
@@ -198,10 +199,15 @@ async function main() {
     assert.ok(commandHandlers.has('inazumaPwsh.resetExecutionGate'));
     const { mergeAgentInstructions } = sandbox.module.exports;
     const merged = mergeAgentInstructions('# Project rules\n');
-    assert.ok(merged.includes('`zuma_handoff` to prepare'));
-    assert.ok(!merged.includes('and bounded handoffs'));
+    assert.ok(merged.includes('`contexttrim_handoff` to prepare'));
+    assert.ok(!merged.includes('`zuma_handoff` to prepare'));
     assert.ok(merged.includes('diagnosticContext'));
     assert.equal(mergeAgentInstructions(merged), merged);
+    const migrated = mergeAgentInstructions('# Project rules\n\n<!-- zuma-mcp-agent-routing -->\n## Tool Routing Rules (Zuma MCP)\n\nUse a dedicated `sessionId` for each task and keep substantial tasks inside a `zuma_task` anchor.');
+    assert.ok(migrated.includes('<!-- contexttrim-mcp-agent-routing -->'));
+    assert.ok(migrated.includes('`contexttrim_task`'));
+    assert.ok(!migrated.includes('zuma_task'));
+    assert.ok(migrated.startsWith('# Project rules'));
     await commandHandlers.get('inazumaPwsh.resetExecutionGate')();
     assert.equal(provider.provideMcpServerDefinitions()[0].env.ZUMA_EXECUTION_GATE_GENERATION, '1');
     for (const subscription of context.subscriptions) subscription.dispose();
@@ -216,7 +222,7 @@ exports.run = async function run() {
     const provider = await extension.activate();
     const [definition] = provider.provideMcpServerDefinitions();
     assert.ok(definition instanceof vscode.McpStdioServerDefinition);
-    assert.equal(definition.label, 'InazumaPwsh');
+    assert.equal(definition.label, 'ContextTrim');
     assert.equal(definition.args.join(' '), `--parent-pid ${process.pid}`);
     assert.equal(await provider.resolveMcpServerDefinition(definition), definition);
     assert.ok(fs.statSync(definition.command).size > 0);
