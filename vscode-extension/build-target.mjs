@@ -48,4 +48,4 @@ renameSync(publishedExecutable, coreExecutable);
 copyFileSync(path.join(root, 'rust', 'zuma-mcp', 'target', 'release', `zuma-mcp${executableExtension}`),
     publishedExecutable);
 run('npx', ['@vscode/vsce', 'package', '--target', target, '--no-dependencies', '--out',
-    path.join(root, 'artifacts', `zuma-mcp-${version}-${target}.vsix`)], extensionDir);
+    path.join(root, 'artifacts', `contexttrim-${version}-${target}.vsix`)], extensionDir);

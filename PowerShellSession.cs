@@ -549,7 +549,7 @@ public sealed class PowerShellSession : IDisposable
         code = "PWSH_NOT_FOUND",
         data = (object?)null,
         errors = new[] { error.Message },
-        hint = "Install PowerShell 7 or set inazumaPwsh.pwshPath. Other Zuma tools remain available.",
+        hint = "Install PowerShell 7 or set inazumaPwsh.pwshPath. Other ContextTrim tools remain available.",
         warnings = Array.Empty<string>(),
         durationMs
     });

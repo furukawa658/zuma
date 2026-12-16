@@ -1,4 +1,4 @@
-# Gates: Zuma MCP 0.14 context engine
+# Gates: ContextTrim context engine
 
 OWNS: rust/zuma-mcp/**, *.cs, vscode-extension/**, tools/**, README.md, CHANGELOG.md, docs/**, GATES.md
 

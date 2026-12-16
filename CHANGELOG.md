@@ -1,4 +1,13 @@
 # Changelog
+
+## 2.0.0
+
+- Rename the public product from Zuma to ContextTrim while retaining the existing Marketplace extension ID and internal installation identifiers.
+- Replace the seven public `zuma_*` tool names with descriptive `contexttrim_*` routers and update generated agent instructions in place.
+- Rename VSIX artifacts and GitHub Release titles for ContextTrim while keeping the published Marketplace extension ID compatible.
+- Fix Bun compact test output so structured failure lines and synthetic frames are not replayed in `output`.
+- Keep Cargo compiler-message JSON out of compact output even when the bounded log preview truncates a message.
+
 ## 1.3.7
 
 - Replace the Marketplace icon with the new Zuma artwork.

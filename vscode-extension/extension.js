@@ -5,23 +5,33 @@ const os = require('node:os');
 const path = require('node:path');
 const { version } = require('./package.json');
 
-const agentRoutingMarker = '<!-- zuma-mcp-agent-routing -->';
+const agentRoutingMarker = '<!-- contexttrim-mcp-agent-routing -->';
+const legacyAgentRoutingMarker = '<!-- zuma-mcp-agent-routing -->';
 const agentRoutingSection = `${agentRoutingMarker}
-## Tool Routing Rules (Zuma MCP)
+## Tool Routing Rules (ContextTrim)
 
-Before using generic file-read or terminal tools, prefer Zuma MCP when the operation matches a router:
+Before using generic file-read or terminal tools, prefer ContextTrim when the operation matches a router:
 
-- Use \`zuma_read\` for file outlines, exact symbols or sections, log summaries, searches, and traces.
-- Use \`zuma_execute\` for builds, tests, lint, type-checking, and affected verification.
-- Use \`zuma_context\` for large evidence, semantic Git diffs, and persistent task facts.
-- Use \`zuma_handoff\` to prepare a bounded summary before continuing in a new chat.
-- Use \`zuma_gate\` to honor repeated-failure and output-budget warnings. Diagnose the root cause before resetting it.
+- Use \`contexttrim_read\` for file outlines, exact symbols or sections, log summaries, searches, and traces.
+- Use \`contexttrim_verify\` for builds, tests, lint, type-checking, and affected verification.
+- Use \`contexttrim_evidence\` for large evidence, semantic Git diffs, and persistent task facts.
+- Use \`contexttrim_handoff\` to prepare a bounded summary before continuing in a new chat.
+- Use \`contexttrim_guard\` to honor repeated-failure and output-budget warnings. Diagnose the root cause before resetting it.
 - When a diagnostic response includes \`diagnosticContext\`, inspect that implementation symbol and \`gitDiff\` before reading the full file.
 
-Use a dedicated \`sessionId\` for each task and keep substantial tasks inside a \`zuma_task\` anchor.`;
+Use a dedicated \`sessionId\` for each task and keep substantial tasks inside a \`contexttrim_task\` anchor.`;
 
 function mergeAgentInstructions(existing) {
     if (existing.includes(agentRoutingMarker)) return existing;
+    const legacyStart = existing.indexOf(legacyAgentRoutingMarker);
+    if (legacyStart >= 0) {
+        const prefix = existing.slice(0, legacyStart).trimEnd();
+        const legacyEndText = 'a \\`zuma_task\\` anchor.';
+        const legacyEnd = existing.indexOf(legacyEndText, legacyStart);
+        const suffix = legacyEnd < 0 ? '' : existing.slice(legacyEnd + legacyEndText.length).trimStart();
+        const leading = prefix ? `${prefix}\n\n` : '';
+        return `${leading}${agentRoutingSection}${suffix ? `\n\n${suffix}` : '\n'}`;
+    }
     const prefix = existing.trimEnd();
     return `${prefix}${prefix ? '\n\n' : ''}${agentRoutingSection}\n`;
 }
@@ -30,14 +40,14 @@ function registerAgentSetup(context) {
     context.subscriptions.push(vscode.commands.registerCommand('inazumaPwsh.setupAgentInstructions', async () => {
         const roots = vscode.workspace.workspaceFolders?.filter(folder => folder.uri.scheme === 'file') ?? [];
         if (roots.length === 0) {
-            vscode.window.showInformationMessage('Open a local workspace before setting up Zuma agent instructions.');
+            vscode.window.showInformationMessage('Open a local workspace before setting up ContextTrim agent instructions.');
             return;
         }
         let rootFolder = roots[0];
         if (roots.length > 1) {
             const pickedRoot = await vscode.window.showQuickPick(
                 roots.map(folder => ({ label: folder.name, description: folder.uri.fsPath, folder })),
-                { title: 'Zuma MCP: Select Workspace Folder', placeHolder: 'Choose where Zuma should add agent instructions' }
+                { title: 'ContextTrim: Select Workspace Folder', placeHolder: 'Choose where ContextTrim should add agent instructions' }
             );
             if (!pickedRoot) return;
             rootFolder = pickedRoot.folder;
@@ -46,7 +56,7 @@ function registerAgentSetup(context) {
             { label: 'GitHub Copilot', targets: ['.github/copilot-instructions.md'] },
             { label: 'Claude Code', targets: ['CLAUDE.md'] },
             { label: 'Copilot + Claude Code', targets: ['.github/copilot-instructions.md', 'CLAUDE.md'] }
-        ], { title: 'Zuma MCP: Setup Agent Instructions', placeHolder: 'Choose which agent instruction files Zuma should update' });
+        ], { title: 'ContextTrim: Setup Agent Instructions', placeHolder: 'Choose which agent instruction files ContextTrim should update' });
         if (!selected) return;
         const pending = [];
         for (const relativePath of selected.targets) {
@@ -59,11 +69,11 @@ function registerAgentSetup(context) {
             if (updated !== existing) pending.push({ filePath, relativePath, updated });
         }
         if (pending.length === 0) {
-            vscode.window.showInformationMessage('Zuma MCP routing rules are already configured in the selected workspace.');
+            vscode.window.showInformationMessage('ContextTrim routing rules are already configured in the selected workspace.');
             return;
         }
         const confirmation = await vscode.window.showInformationMessage(
-            `Add a marked Zuma routing section to ${pending.map(item => item.relativePath).join(' and ')} in ${rootFolder.name}? Existing content will be preserved.`,
+            `Add a marked ContextTrim routing section to ${pending.map(item => item.relativePath).join(' and ')} in ${rootFolder.name}? Existing content will be preserved.`,
             { modal: true },
             'Add Rules'
         );
@@ -72,7 +82,7 @@ function registerAgentSetup(context) {
             await mkdir(path.dirname(item.filePath), { recursive: true });
             await writeFile(item.filePath, item.updated, 'utf8');
         }
-        vscode.window.showInformationMessage(`Zuma MCP routing rules were added to ${pending.length} file${pending.length === 1 ? '' : 's'} in ${rootFolder.name}.`);
+        vscode.window.showInformationMessage(`ContextTrim routing rules were added to ${pending.length} file${pending.length === 1 ? '' : 's'} in ${rootFolder.name}.`);
     }));
 }
 
@@ -127,7 +137,7 @@ function formatBytes(bytes) {
 function registerExecutionGate(context, changes, restartServer) {
     const statePath = path.join(os.tmpdir(), 'inazuma-pwsh-logs', 'execution-gate.json');
     const item = vscode.window.createStatusBarItem('inazumaPwsh.executionGate', vscode.StatusBarAlignment.Right, 1);
-    item.name = 'Zuma MCP execution gate';
+    item.name = 'ContextTrim execution gate';
     item.command = 'inazumaPwsh.selectExecutionGateMode';
     const configuration = () => vscode.workspace.getConfiguration('inazumaPwsh');
     let wasTripped = false;
@@ -143,10 +153,10 @@ function registerExecutionGate(context, changes, restartServer) {
             : tripped ? '$(debug-breakpoint-log)'
             : '$(shield)';
         item.tooltip = tripped
-            ? 'Zuma stopped a repeated-failure loop. Click to change mode or use Reset Execution Gate.'
-            : `Zuma execution gate mode: ${mode}. Click to change the workspace mode.`;
+            ? 'ContextTrim stopped a repeated-failure loop. Click to change mode or use Reset Execution Gate.'
+            : `ContextTrim execution gate mode: ${mode}. Click to change the workspace mode.`;
         if (tripped && !wasTripped) {
-            vscode.window.showWarningMessage('Zuma MCP blocked a repeated build or test failure. Inspect the latest cause before retrying or resetting the gate.');
+            vscode.window.showWarningMessage('ContextTrim blocked a repeated build or test failure. Inspect the latest cause before retrying or resetting the gate.');
         }
         wasTripped = tripped;
         item.show();
@@ -161,7 +171,7 @@ function registerExecutionGate(context, changes, restartServer) {
                 { label: 'manual', description: 'Keep normal test execution; repeat-failure breaker remains active' },
                 { label: 'incremental', description: 'Block unscoped full tests; use affected or specific tests' },
                 { label: 'milestone', description: 'Allow the full regression suite' }
-            ], { title: 'Zuma MCP execution gate mode', placeHolder: 'Choose the workspace mode' });
+            ], { title: 'ContextTrim execution gate mode', placeHolder: 'Choose the workspace mode' });
             if (!selected) return;
             await configuration().update('executionGuard.mode', selected.label, vscode.ConfigurationTarget.Workspace);
             changes.fire();
@@ -171,7 +181,7 @@ function registerExecutionGate(context, changes, restartServer) {
             restartServer();
             changes.fire();
             await refresh();
-            vscode.window.showInformationMessage('Zuma MCP execution gate reset requested. The next server definition will start with empty failure history.');
+            vscode.window.showInformationMessage('ContextTrim execution gate reset requested. The next server definition will start with empty failure history.');
         }),
         vscode.workspace.onDidChangeConfiguration(event => {
             if (event.affectsConfiguration('inazumaPwsh.executionGuard')) refresh();
@@ -181,7 +191,7 @@ function registerExecutionGate(context, changes, restartServer) {
 function registerSavings(context) {
     const usagePath = path.join(os.tmpdir(), 'inazuma-pwsh-logs', 'usage.jsonl');
     const item = vscode.window.createStatusBarItem('inazumaPwsh.savings', vscode.StatusBarAlignment.Right, 0);
-    item.name = 'Zuma MCP savings';
+    item.name = 'ContextTrim savings';
     item.command = 'inazumaPwsh.showSavings';
     let summary = summarizeUsage('');
     const sinceText = () => summary.since ? ` since ${new Date(summary.since).toLocaleString()}` : '';
@@ -192,7 +202,7 @@ function registerSavings(context) {
         if (summary.total.calls === 0) { item.hide(); return; }
         const savings = summary.total.sourceBytes > 0 ? `${savedPercent(summary.total)}% saved | ` : '';
         item.text = `$(zap) ${savings}${summary.total.calls} calls`;
-        item.tooltip = `Zuma MCP recorded ${summary.total.calls} tool calls${sinceText()}. For calls with measured savings, it read ${formatBytes(summary.total.sourceBytes)} and returned ${formatBytes(summary.total.responseBytes)}. Click for the breakdown.`;
+        item.tooltip = `ContextTrim recorded ${summary.total.calls} tool calls${sinceText()}. For calls with measured savings, it read ${formatBytes(summary.total.sourceBytes)} and returned ${formatBytes(summary.total.responseBytes)}. Click for the breakdown.`;
         item.show();
     };
     watchFile(usagePath, { interval: 2000 }, refresh);
@@ -203,7 +213,7 @@ function registerSavings(context) {
         vscode.commands.registerCommand('inazumaPwsh.showSavings', async () => {
             await refresh();
             if (summary.total.calls === 0) {
-                vscode.window.showInformationMessage('Zuma MCP has not recorded any tool calls yet.');
+                vscode.window.showInformationMessage('ContextTrim has not recorded any tool calls yet.');
                 return;
             }
             const toPick = (label, row) => ({
@@ -215,7 +225,7 @@ function registerSavings(context) {
             });
             await vscode.window.showQuickPick(
                 [toPick('Total', summary.total), ...summary.rows.map(row => toPick(row.tool, row))],
-                { title: `Zuma MCP savings${sinceText()}`, placeHolder: 'Size of the files and logs each tool read, compared with the size of its response' });
+                { title: `ContextTrim savings${sinceText()}`, placeHolder: 'Size of the files and logs each tool read, compared with the size of its response' });
         }));
 }
 
@@ -242,7 +252,7 @@ function activate(context) {
             if (pwshPath) environment.INAZUMA_PWSH_PATH = pwshPath;
             if (workspaceRoot?.scheme === 'file') environment.ZUMA_WORKSPACE_ROOT = workspaceRoot.fsPath;
             const definition = new vscode.McpStdioServerDefinition(
-                'Zuma', executable, ['--parent-pid', String(process.pid)], Object.keys(environment).length ? environment : undefined, version);
+                'ContextTrim', executable, ['--parent-pid', String(process.pid)], Object.keys(environment).length ? environment : undefined, version);
             definition.cwd = vscode.Uri.file(path.dirname(executable));
             return [definition];
         },

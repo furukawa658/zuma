@@ -165,7 +165,7 @@ pub fn analyze(arguments: &Value, task_anchor: Option<&Value>) -> Value {
         );
     }
     if !affected_tests.is_empty() {
-        recommended_actions.push("Run zuma_execute with affected_tests for the reported test files.".to_string());
+        recommended_actions.push("Run contexttrim_verify with affected_tests for the reported test files.".to_string());
     }
     if recommended_actions.is_empty() {
         recommended_actions.push("No syntactic callers were found; run the scoped regression check for the changed module.".to_string());

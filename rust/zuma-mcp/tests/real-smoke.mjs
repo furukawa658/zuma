@@ -110,7 +110,7 @@ async function verifyPwshIsOptional() {
     const initialized = await optionalRequest('initialize', {
       protocolVersion: '2024-11-05',
       capabilities: {},
-      clientInfo: { name: 'zuma-optional-pwsh-smoke', version: '1.0.0' }
+      clientInfo: { name: 'contexttrim-optional-pwsh-smoke', version: '1.0.0' }
     });
     assert.ok(initialized.result?.serverInfo, optionalStderr);
     optionalChild.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} })}\n`);
@@ -118,17 +118,17 @@ async function verifyPwshIsOptional() {
     const tools = await optionalRequest('tools/list', {});
     assert.equal(tools.result.tools.length, 7, JSON.stringify(tools.result.tools));
     const peek = textResult(await optionalRequest('tools/call', {
-      name: 'zuma_read',
+      name: 'contexttrim_read',
       arguments: { operation: 'peek_file', path: path.join(root, 'README.md') }
     }));
     assert.equal(peek.status, 'success', JSON.stringify(peek));
     const sessions = textResult(await optionalRequest('tools/call', {
-      name: 'zuma_shell',
+      name: 'contexttrim_shell',
       arguments: { operation: 'list_sessions' }
     }));
     assert.equal(sessions.status, 'success', JSON.stringify(sessions));
     const unavailable = textResult(await optionalRequest('tools/call', {
-      name: 'zuma_shell',
+      name: 'contexttrim_shell',
       arguments: { operation: 'execute', script: 'Get-Date', sessionId: 'missing-pwsh' }
     }));
     assert.equal(unavailable.status, 'error', JSON.stringify(unavailable));
@@ -186,7 +186,7 @@ async function verifyTasks() {
     }).response).result;
     assert.equal(JSON.parse(anchorResult.content[0].text).status, 'set');
     const completedTask = (await taskRequest('tools/call', {
-      name: 'zuma_shell',
+      name: 'contexttrim_shell',
       arguments: {
         operation: 'execute',
         script: 'Start-Sleep -Milliseconds 50; 42',
@@ -242,13 +242,13 @@ try {
   const initialized = await request('initialize', {
     protocolVersion: '2024-11-05',
     capabilities: {},
-    clientInfo: { name: 'zuma-real-smoke', version: '1.0.0' }
+    clientInfo: { name: 'contexttrim-real-smoke', version: '1.0.0' }
   }).response;
-  assert.ok(['Zuma', 'InazumaPwsh'].includes(initialized.result.serverInfo.name));
+  assert.equal(initialized.result.serverInfo.name, 'ContextTrim');
   send('notifications/initialized', {});
 
   const tools = await request('tools/list', {}).response;
-  assert.deepEqual(tools.result.tools.map(tool => tool.name).sort(), ['zuma_context', 'zuma_execute', 'zuma_gate', 'zuma_handoff', 'zuma_read', 'zuma_shell', 'zuma_task']);
+  assert.deepEqual(tools.result.tools.map(tool => tool.name).sort(), ['contexttrim_evidence', 'contexttrim_guard', 'contexttrim_handoff', 'contexttrim_read', 'contexttrim_shell', 'contexttrim_task', 'contexttrim_verify']);
   await verifyPwshIsOptional();
   assert.deepEqual(initialized.result.capabilities.extensions['io.modelcontextprotocol/tasks'], {});
   await verifyTasks();
@@ -321,7 +321,7 @@ try {
   execFileSync('git', ['-c', 'user.name=Zuma Smoke', '-c', 'user.email=zuma-smoke@example.invalid', 'commit', '-q', '-m', 'fixture'], { cwd: impactFixture });
   await writeFile(path.join(impactFixture, 'Service.cs'), 'public class Service\n{\n    public long NewName(int value) => value;\n}\n');
   await writeFile(path.join(impactFixture, 'Unrelated.ts'), 'export function ChangedRelated(value: number) { return value + 1; }\n');
-  const impact = await callTool('zuma_context', {
+  const impact = await callTool('contexttrim_evidence', {
     operation: 'analyze_impact',
     workingDirectory: impactFixture,
     baseRef: 'HEAD',
@@ -337,7 +337,7 @@ try {
   await remove(impactFixture, { recursive: true });
 
   const anchor = await callTool('set_task_anchor', {
-    goal: 'Verify the packaged Zuma server',
+    goal: 'Verify the packaged ContextTrim server',
     target: 'Task anchor and existing tools',
     acceptanceCriteria: ['Protocol and package smoke checks pass'],
     outOfScope: ['Marketplace publication'],
@@ -435,9 +435,9 @@ try {
   await writeFile(path.join(buildProject, '.gitignore'), 'bin/\nobj/\n');
   execFileSync('git', ['init', '-q'], { cwd: buildProject });
   execFileSync('git', ['add', '.'], { cwd: buildProject });
-  execFileSync('git', ['-c', 'user.name=Zuma Smoke', '-c', 'user.email=zuma-smoke@example.invalid', 'commit', '-q', '-m', 'fixture'], { cwd: buildProject });
+  execFileSync('git', ['-c', 'user.name=ContextTrim Smoke', '-c', 'user.email=contexttrim-smoke@example.invalid', 'commit', '-q', '-m', 'fixture'], { cwd: buildProject });
   await writeFile(path.join(buildProject, 'Program.cs'), 'using System;\nConsole.WriteLine("verify all");\n');
-  const verified = await callTool('zuma_execute', {
+  const verified = await callTool('contexttrim_verify', {
     operation: 'verify_all',
     workingDirectory: buildProject,
     timeoutSeconds: 180
@@ -454,18 +454,19 @@ try {
       version: 3,
       customTitle: 'Packaged smoke handoff',
       initialLocation: buildProject,
-      requests: [{ message: { text: 'Verify the packaged Zuma handoff' }, response: [] }],
+      requests: [{ message: { text: 'Verify the packaged ContextTrim handoff' }, response: [] }],
       inputState: { inputText: 'Continue with release verification' }
     }
   }));
-  const handoff = await callTool('prepare_handoff', {
+  const handoff = await callTool('contexttrim_handoff', {
+    operation: 'prepare',
     sessionPath,
     workingDirectory: buildProject,
     nextActionHint: 'Continue with release verification',
     maxChars: 6000
   });
   assert.equal(handoff.status, 'success', JSON.stringify(handoff));
-  assert.match(handoff.handoffText, /Verify the packaged Zuma handoff/);
+  assert.match(handoff.handoffText, /Verify the packaged ContextTrim handoff/);
   assert.match(handoff.handoffText, /verify_all: success/);
   assert.match(handoff.handoffText, /Continue with release verification/);
   const cleared = await callTool('clear_task_anchor', {});

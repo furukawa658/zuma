@@ -27,8 +27,8 @@ jobs:
       - run: node vscode-extension/build-target.mjs ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
-          name: zuma-vsix-${{ matrix.target }}
-          path: artifacts/zuma-mcp-*-${{ matrix.target }}.vsix
+          name: contexttrim-vsix-${{ matrix.target }}
+          path: artifacts/contexttrim-*-${{ matrix.target }}.vsix
           if-no-files-found: error
       - name: Publish to Marketplace
         shell: bash
@@ -36,7 +36,7 @@ jobs:
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
-          if output=$(npx --yes @vscode/vsce publish --packagePath ../artifacts/zuma-mcp-*-${{ matrix.target }}.vsix 2>&1); then
+          if output=$(npx --yes @vscode/vsce publish --packagePath ../artifacts/contexttrim-*-${{ matrix.target }}.vsix 2>&1); then
             printf '%s\n' "$output"
           else
             printf '%s\n' "$output"
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: zuma-vsix-*
+          pattern: contexttrim-vsix-*
           path: release-assets
           merge-multiple: true
       - name: Create or update GitHub Release
@@ -67,5 +67,5 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" release-assets/*.vsix --clobber
           else
-            gh release create "$tag" release-assets/*.vsix --title "Zuma $version" --generate-notes
+            gh release create "$tag" release-assets/*.vsix --title "ContextTrim $version" --generate-notes
           fi

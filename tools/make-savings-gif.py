@@ -49,7 +49,7 @@ def status_bar(d, percent, highlight):
 
 def draw_calls(d, done, t):
     """Rows before `done` are complete; row `done` animates with t in 0..1."""
-    d.text((60, 26), "See how much Zuma MCP saves", font=font(30, True), fill=FG)
+    d.text((60, 26), "See how much ContextTrim saves", font=font(30, True), fill=FG)
     d.text((60, 72), "For each tool call: bytes it read, and bytes it returned to your agent", font=font(18), fill=DIM)
     for index, (tool, read, returned) in enumerate(CALLS[:done + 1]):
         progress = 1.0 if index < done else t

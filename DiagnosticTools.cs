@@ -834,8 +834,10 @@ public sealed class DiagnosticTools(IHostApplicationLifetime lifetime, Execution
             }
             else if (tool == "run_bun_test")
             {
-                if (Match(@"^\d+\s*\|") && lines.Skip(index + 1).Any(next => MatchBunFailure(next))) dropping = true;
-                if (MatchBunFailure(line)) { dropping = false; continue; }
+                if (MatchBunFailure(line)) { dropping = true; continue; }
+                if (Match(@"^Ran\s+\d+\s+tests?\b")) dropping = false;
+                if (Match(@"^\d+\s+(pass|fail|skip|todo)\s*$") || Match(@"^\d+\s+expect\(\) calls?\s*$")) continue;
+                if (Match(@"^\d+\s*\|") || Match(@"^at\s+synthetic-stack$")) continue;
                 if (Match(@"^\((pass|skip|todo)\)\s") || Match(@"^bun test v\d") || Match(@"^\S+\.(?:test|spec)\.[^\s:]+:$")) continue;
             }
             else if (tool == "run_playwright")
