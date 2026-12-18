@@ -105,8 +105,8 @@ async function main() {
     assert.ok(fs.statSync(definition.command).size > 0);
     assert.ok(fs.statSync(path.join(__dirname, manifest.icon)).size > 0);
     assert.equal(manifest.capabilities.untrustedWorkspaces.supported, false);
-    assert.equal(manifest.version, '2.0.1');
-    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'rust', 'zuma-mcp', 'Cargo.toml'), 'utf8').includes('version = "2.0.1"'));
+    assert.equal(manifest.version, '2.0.2');
+    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'rust', 'zuma-mcp', 'Cargo.toml'), 'utf8').includes('version = "2.0.2"'));
     assert.equal(manifest.displayName, 'ContextTrim - AI Context & Log Compressor');
     assert.equal(manifest.name, 'inazuma-pwsh');
     assert.equal(manifest.publisher, 'ShunsukeF');

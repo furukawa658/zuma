@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2
+
+- Circuit breaker block messages now suggest calling Hyogi `convene_ai_council` for independent opinions when it is available. ContextTrim is part of AGENT GUARD PACK.
+
 ## 2.0.1
 
 - Store execution-gate circuit keys with a command hash so secrets in test commands are not persisted to `execution-gate.json` or returned by `get_execution_gate`.

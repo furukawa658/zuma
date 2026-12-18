@@ -22,7 +22,7 @@ if (mode === 'rust') {
   const cargo = readFileSync(path.join(root, 'rust/zuma-mcp/Cargo.toml'), 'utf8');
   const readme = readFileSync(path.join(root, 'README.md'), 'utf8');
   const main = readFileSync(path.join(root, 'rust/zuma-mcp/src/main.rs'), 'utf8');
-  assert.equal(manifest.version, '2.0.1');
+  assert.equal(manifest.version, '2.0.2');
   assert.equal(manifest.displayName, 'ContextTrim - AI Context & Log Compressor');
   assert.equal(manifest.name, 'inazuma-pwsh');
   assert.equal(manifest.contributes.configuration.properties['inazumaPwsh.handoff.enabled'].default, false);
