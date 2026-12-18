@@ -331,11 +331,13 @@ try {
                 assert.equal(failed.executionGate.details.threshold, 3);
                 assert.equal(failed.executionGate.details.consecutiveFailures, 3, JSON.stringify(failed));
                 assert.equal(failed.executionGate.tripped, true);
+                assert.match(failed.executionGate.message, /convene_ai_council/);
             }
         }
         const blockedRepeat = await tool('run_bun_test', { workingDirectory: project, testArgs: ['repeat.test.ts'] });
         assert.equal(blockedRepeat.status, 'blocked');
         assert.equal(blockedRepeat.gate, 'circuit_breaker');
+        assert.match(JSON.stringify(blockedRepeat), /convene_ai_council/);
         const crossEntryBlocked = await call('bun test repeat.test.ts', { workingDirectory: project });
         assert.equal(crossEntryBlocked.status, 'blocked');
         assert.equal(crossEntryBlocked.gate, 'circuit_breaker');

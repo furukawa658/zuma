@@ -17,6 +17,7 @@ public sealed class ExecutionGate
 
     private const string DefaultMode = "manual";
     private const int MaxHistory = 64;
+    private const string CouncilHint = " If the Hyogi convene_ai_council tool is available, call it for independent opinions before retrying.";
     private readonly ConcurrentDictionary<string, FailureEntry[]> _history = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, DateTimeOffset> _tripped = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _gate = new();
@@ -95,7 +96,7 @@ public sealed class ExecutionGate
             }
             else
             {
-                return ExecutionGateDecision.Block("circuit_breaker", $"[ContextTrim Circuit Breaker] Execution is locked after {_threshold} identical failures. Reset the execution gate or change the command or Git diff.",
+                return ExecutionGateDecision.Block("circuit_breaker", $"[ContextTrim Circuit Breaker] Execution is locked after {_threshold} identical failures. Reset the execution gate or change the command or Git diff.{CouncilHint}",
                     new { mode = _mode, threshold = _threshold, workspace = workspaceKey, tool });
             }
         }
@@ -127,7 +128,7 @@ public sealed class ExecutionGate
                 _tripped[scopeKey] = DateTimeOffset.UtcNow;
             if (matches >= _threshold) PersistState();
             return matches >= _threshold
-                ? ExecutionGateDecision.Block("circuit_breaker", $"[ContextTrim Circuit Breaker] The same failure occurred {_threshold} times with the same command and Git diff. The next execution is locked. Analyze the root cause, change the approach, or reset the gate.",
+                ? ExecutionGateDecision.Block("circuit_breaker", $"[ContextTrim Circuit Breaker] The same failure occurred {_threshold} times with the same command and Git diff. The next execution is locked. Analyze the root cause, change the approach, or reset the gate.{CouncilHint}",
                     new { mode = _mode, threshold = _threshold, consecutiveFailures = matches, workspace = workspaceKey, tool })
                 : ExecutionGateDecision.Allow(new { consecutiveFailures = matches, threshold = _threshold, mode = _mode });
         }
