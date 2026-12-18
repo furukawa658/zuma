@@ -351,6 +351,25 @@ try {
         await tool('reset_execution_gate', {});
         await tool('set_execution_gate', { mode: 'manual', enabled: false });
     });
+    await check('execution gate state does not expose command secrets', async () => {
+        const project = path.join(fixture, 'execution-gate-secret');
+        const secret = 'sk-gate-secret-7f3a9c';
+        await mkdir(project, { recursive: true });
+        assert.equal(spawnSync('git', ['init', '-q', project]).status, 0);
+        await writeFile(path.join(project, 'secret.test.ts'), "import { expect, test } from 'bun:test';\ntest('intentional gate failure', () => expect(1).toBe(2));\n");
+        await tool('reset_execution_gate', {});
+        await tool('set_execution_gate', { mode: 'manual', enabled: true, repeatFailureThreshold: 3, historySeconds: 120 });
+        const command = `$env:ZUMA_GATE_TOKEN='${secret}'; bun test secret.test.ts`;
+        for (let attempt = 1; attempt <= 3; attempt++) await call(command, { workingDirectory: project });
+        const state = await tool('get_execution_gate', {});
+        assert.equal(state.tripped.length, 1, JSON.stringify(state));
+        assert.ok(!JSON.stringify(state).includes(secret), JSON.stringify(state));
+        const persisted = await readFile(path.join(tmpdir(), 'inazuma-pwsh-logs', 'execution-gate.json'), 'utf8');
+        assert.ok(!persisted.includes(secret), persisted);
+        assert.equal((await call(command, { workingDirectory: project })).gate, 'circuit_breaker');
+        await tool('reset_execution_gate', {});
+        await tool('set_execution_gate', { mode: 'manual', enabled: false });
+    });
     await check('mcp tasks run long tools asynchronously and cancel them', async () => {
         assert.deepEqual(initialize.result.capabilities?.extensions?.['io.modelcontextprotocol/tasks'], {});
         const taskServer = spawn(executable, process.argv.slice(3), {

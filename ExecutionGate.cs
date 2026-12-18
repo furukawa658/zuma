@@ -414,7 +414,9 @@ public sealed class ExecutionGate
         }
     }
 
-    private static string BuildScopeKey(string workspace, string command) => workspace + "\n" + command;
+    // Commands may embed secrets, and scope keys are persisted and returned by get_execution_gate.
+    private static string BuildScopeKey(string workspace, string command) =>
+        workspace + "\ncommand-sha256:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(command.ToLowerInvariant())))[..16].ToLowerInvariant();
     private static string NormalizeMode(string? mode) => mode?.Trim().ToLowerInvariant() switch { "incremental" => "incremental", "milestone" => "milestone", _ => DefaultMode };
     private static bool ParseBoolean(string? value, bool fallback) => bool.TryParse(value, out var result) ? result : fallback;
     private static int ParseInteger(string? value, int fallback, int minimum, int maximum) => int.TryParse(value, out var result) ? Math.Clamp(result, minimum, maximum) : fallback;
