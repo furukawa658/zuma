@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+
+- Store execution-gate circuit keys with a command hash so secrets in test commands are not persisted to `execution-gate.json` or returned by `get_execution_gate`.
+
 ## 2.0.0
 
 - Rename the public product from Zuma to ContextTrim while retaining the existing Marketplace extension ID and internal installation identifiers.
