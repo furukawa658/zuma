@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.3
+
+- Mark this standalone extension as a compatibility release for existing ContextTrim installations.
+- Direct new installations to `ShunsukeF.shintoghi`, which bundles ContextTrim, THINK-X-RAY, Shintoghi, and Hyogi in one extension.
+- Preserve the existing Marketplace ID, `inazumaPwsh.*` settings, and `contexttrim_*` tools for migration compatibility.
+
 ## 2.0.2
 
 - Circuit breaker block messages now suggest calling Hyogi `convene_ai_council` for independent opinions when it is available. The ContextTrim runtime is also integrated into `ShunsukeF.shintoghi` as part of AGENT GUARD. Users who install the integrated extension should uninstall the standalone ContextTrim extension to avoid duplicate tool registration; existing `inazumaPwsh.*` settings are retained.

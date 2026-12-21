@@ -6,6 +6,8 @@
 
 ContextTrim turns a large build or test log into the code location and Git diff needed for the next fix.
 
+> **New installations:** install `ShunsukeF.shintoghi`. It bundles ContextTrim, THINK-X-RAY, Shintoghi, and Hyogi in one extension. This standalone extension remains available as a compatibility release for existing users. Existing `inazumaPwsh.*` settings and `contexttrim_*` tools are unchanged.
+
 # ContextTrim - AI Context & Log Compressor
 
 [Japanese README](https://github.com/furukawa658/zuma/blob/main/vscode-extension/README.ja.md)
