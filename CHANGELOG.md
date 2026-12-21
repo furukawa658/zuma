@@ -2,7 +2,7 @@
 
 ## 2.0.2
 
-- Circuit breaker block messages now suggest calling Hyogi `convene_ai_council` for independent opinions when it is available. ContextTrim is part of AGENT GUARD PACK.
+- Circuit breaker block messages now suggest calling Hyogi `convene_ai_council` for independent opinions when it is available. The ContextTrim runtime is also integrated into `ShunsukeF.shintoghi` as part of AGENT GUARD. Users who install the integrated extension should uninstall the standalone ContextTrim extension to avoid duplicate tool registration; existing `inazumaPwsh.*` settings are retained.
 
 ## 2.0.1
 
