@@ -6,6 +6,8 @@
 
 ContextTrimは、大量のビルドログやテストログを、次の修正に必要な場所とGit diffへまとめる。
 
+> **新規導入:** `ShunsukeF.shintoghi`をインストールする。ContextTrim、THINK-X-RAY、Shintoghi、Hyogiを1つの拡張機能へまとめている。単独版は既存利用者向け互換リリースとして残す。`inazumaPwsh.*`設定と`contexttrim_*`ツール名は変更しない。
+
 # ContextTrim - AI向けコンテキスト・ログ圧縮
 
 [English README](https://github.com/furukawa658/zuma/blob/main/vscode-extension/README.md)

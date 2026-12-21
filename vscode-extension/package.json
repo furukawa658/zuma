@@ -2,7 +2,7 @@
   "name": "inazuma-pwsh",
   "displayName": "ContextTrim - AI Context & Log Compressor",
   "description": "Trim large build logs, test output, file reads, and repeated failures into compact diagnostics for AI coding agents.",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "publisher": "ShunsukeF",
   "icon": "media/icon.png",
   "license": "MIT",
