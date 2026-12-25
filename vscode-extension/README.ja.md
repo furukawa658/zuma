@@ -1,12 +1,12 @@
-[![VS Marketplace](https://vsmarketplacebadges.dev/version/ShunsukeF.inazuma-pwsh.svg)](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.inazuma-pwsh)
-[![VS Codeへインストール](https://img.shields.io/badge/install-VS%20Code-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.inazuma-pwsh)
+[![VS Marketplace](https://vsmarketplacebadges.dev/version/ShunsukeF.shintoghi.svg)](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.shintoghi)
+[![VS Codeへインストール](https://img.shields.io/badge/install-VS%20Code-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.shintoghi)
 [![License: MIT](https://img.shields.io/github/license/furukawa658/zuma)](https://github.com/furukawa658/zuma/blob/main/LICENSE)
 
 ![ContextTrimが137,000文字のログを必要な診断結果とGit diffへまとめる様子](https://raw.githubusercontent.com/furukawa658/zuma/main/vscode-extension/media/context-to-fix.gif)
 
 ContextTrimは、大量のビルドログやテストログを、次の修正に必要な場所とGit diffへまとめる。
 
-> **新規導入:** `ShunsukeF.shintoghi`をインストールする。ContextTrim、THINK-X-RAY、Shintoghi、Hyogiを1つの拡張機能へまとめている。単独版は既存利用者向け互換リリースとして残す。`inazumaPwsh.*`設定と`contexttrim_*`ツール名は変更しない。
+> **新規導入:** `ShunsukeF.shintoghi`をインストールする。ContextTrimはAgent Guardians内でShintoghi、Hyogi、THINK-X-RAYと一緒に保守される。単独版`ShunsukeF.inazuma-pwsh`はMarketplaceで掲載終了済みで、既存インストールの互換IDだけを維持する。`inazumaPwsh.*`設定と`contexttrim_*`ツール名は変更しない。
 
 # ContextTrim - AI向けコンテキスト・ログ圧縮
 
@@ -22,7 +22,7 @@ ContextTrimは、CopilotとClaude Codeが必要な失敗情報だけに集中で
 - **ローカルで実行:** Rustを主軸とするコアはContextTrim運営の外部サービスを使わない。PowerShellはシェル機能だけで必要になる。
 - **既存のAIエージェントと接続:** VS CodeではCopilot Chatへ自動登録し、Claude Codeへも実行ファイルを登録できる。
 
-[VS Code Marketplaceからインストール](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.inazuma-pwsh) | [GitHubリポジトリ](https://github.com/furukawa658/zuma) | [変更履歴](https://github.com/furukawa658/zuma/blob/main/CHANGELOG.md)
+[VS Code Marketplaceからインストール](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.shintoghi) | [GitHubリポジトリ](https://github.com/furukawa658/zuma) | [変更履歴](https://github.com/furukawa658/zuma/blob/main/CHANGELOG.md)
 
 ## ContextTrimが役立つ場面
 
@@ -51,7 +51,7 @@ ContextTrimは、CopilotとClaude Codeが必要な失敗情報だけに集中で
 ### VS CodeとCopilot Chat
 
 ```text
-ext install ShunsukeF.inazuma-pwsh
+ext install ShunsukeF.shintoghi
 ```
 
 1. ワークスペースを信頼し、MCPサーバーを起動してツール呼び出しを許可する。
@@ -121,7 +121,7 @@ ContextTrimは7つの目的別ルーターを提供する。
 
 ## 互換性と注意事項
 
-- ContextTrimの旧名称はZuma、さらに以前はInazumaPwshである。Marketplaceの拡張ID `ShunsukeF.inazuma-pwsh`、設定キー `inazumaPwsh.*`、環境変数、実行ファイル名、ログフォルダーは既存インストールの更新を続けるため従来名を維持する。
+- ContextTrimの旧名称はZuma、さらに以前はInazumaPwshである。Marketplaceの拡張ID `ShunsukeF.shintoghi`、設定キー `inazumaPwsh.*`、環境変数、実行ファイル名、ログフォルダーは既存インストールの更新を続けるため従来名を維持する。
 - LinuxとmacOSは実験的対応である。Job Objectがないため、サーバープロセスの異常終了時にワーカーが残る可能性がある。
 - スクリプトは現在のユーザー権限で動作する。ContextTrimはセキュリティサンドボックスではない。信頼したクライアントだけを接続し、資格情報をスクリプトへ含めない。
 - 完全なログは `%TEMP%/inazuma-pwsh-logs/` にUTF-8で保存する。3日を超えたログ、または合計200 MBを超えたログは起動時に削除する。ログには機密出力が含まれる可能性がある。

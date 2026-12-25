@@ -1,12 +1,12 @@
-[![VS Marketplace](https://vsmarketplacebadges.dev/version/ShunsukeF.inazuma-pwsh.svg)](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.inazuma-pwsh)
-[![Install in VS Code](https://img.shields.io/badge/install-VS%20Code-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.inazuma-pwsh)
+[![VS Marketplace](https://vsmarketplacebadges.dev/version/ShunsukeF.shintoghi.svg)](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.shintoghi)
+[![Install in VS Code](https://img.shields.io/badge/install-VS%20Code-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.shintoghi)
 [![License: MIT](https://img.shields.io/github/license/furukawa658/zuma)](https://github.com/furukawa658/zuma/blob/main/LICENSE)
 
 ![ContextTrim reduces a 137,000-character log to a compact diagnostic and matching Git diff](https://raw.githubusercontent.com/furukawa658/zuma/main/vscode-extension/media/context-to-fix.gif)
 
 ContextTrim turns a large build or test log into the code location and Git diff needed for the next fix.
 
-> **New installations:** install `ShunsukeF.shintoghi`. It bundles ContextTrim, THINK-X-RAY, Shintoghi, and Hyogi in one extension. This standalone extension remains available as a compatibility release for existing users. Existing `inazumaPwsh.*` settings and `contexttrim_*` tools are unchanged.
+> **New installations:** install `ShunsukeF.shintoghi`. ContextTrim is maintained there with Shintoghi, Hyogi, and THINK-X-RAY. The standalone `ShunsukeF.inazuma-pwsh` Marketplace listing is no longer published; existing installations keep their compatibility IDs. Existing `inazumaPwsh.*` settings and `contexttrim_*` tools are unchanged.
 
 # ContextTrim - AI Context & Log Compressor
 
@@ -24,7 +24,7 @@ ContextTrim keeps Copilot and Claude Code focused on the failure that matters. I
 - **Run locally:** The Rust-first core uses no ContextTrim-operated external service. PowerShell is optional for non-shell tools.
 - **Connect with existing agents:** VS Code registers the server for Copilot Chat; Claude Code can register the native executable.
 
-[Install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.inazuma-pwsh) | [GitHub repository](https://github.com/furukawa658/zuma) | [Release history](https://github.com/furukawa658/zuma/blob/main/CHANGELOG.md)
+[Install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.shintoghi) | [GitHub repository](https://github.com/furukawa658/zuma) | [Release history](https://github.com/furukawa658/zuma/blob/main/CHANGELOG.md)
 
 ## When ContextTrim helps most
 
@@ -53,7 +53,7 @@ These tests compare returned response characters with source characters. They ar
 ### VS Code and Copilot Chat
 
 ```text
-ext install ShunsukeF.inazuma-pwsh
+ext install ShunsukeF.shintoghi
 ```
 
 1. Trust the workspace, start the MCP server, and approve its tools.
@@ -252,7 +252,7 @@ The ContextTrim project code is licensed under the MIT License, copyright 2026 S
 
 ## Notes
 
-- ContextTrim was formerly Zuma and InazumaPwsh. The Marketplace extension ID (`ShunsukeF.inazuma-pwsh`), setting keys (`inazumaPwsh.*`), environment variables, executable names, and log folder retain their earlier identifiers so existing installations continue to update.
+- ContextTrim was formerly Zuma and InazumaPwsh. The Marketplace extension ID (`ShunsukeF.shintoghi`), setting keys (`inazumaPwsh.*`), environment variables, executable names, and log folder retain their earlier identifiers so existing installations continue to update.
 - Linux and macOS are experimental. On Linux/macOS there is no Job Object, so workers may be orphaned if the server process crashes.
 - Details on sessions, output limits, cancellation, execution gates, and building from source are in [docs/reference.md](https://github.com/furukawa658/zuma/blob/main/docs/reference.md).
 
