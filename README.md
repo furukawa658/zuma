@@ -1,5 +1,7 @@
 # ContextTrim - AI Context & Log Compressor
 
+> **Marketplace migration:** new installs use `ShunsukeF.shintoghi`. The standalone `ShunsukeF.inazuma-pwsh` listing is no longer published; existing installations retain their IDs and settings.
+
 [Japanese README](https://github.com/furukawa658/zuma/blob/main/vscode-extension/README.ja.md)
 
 **Keep AI coding agents focused by trimming large logs, file reads, and repeated failures.**
@@ -13,7 +15,7 @@ ContextTrim keeps Copilot and Claude Code focused on the failure that matters. I
 - **Stop repeated fixes:** Block an unchanged failure-and-diff loop before it consumes more context.
 - **Run locally:** The Rust-first core uses no ContextTrim-operated external service, and PowerShell is optional for non-shell tools.
 
-[Install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.inazuma-pwsh) | [GitHub Releases](https://github.com/furukawa658/zuma/releases) | [Japanese README](https://github.com/furukawa658/zuma/blob/main/vscode-extension/README.ja.md)
+[Install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ShunsukeF.shintoghi) | [GitHub Releases](https://github.com/furukawa658/zuma/releases) | [Japanese README](https://github.com/furukawa658/zuma/blob/main/vscode-extension/README.ja.md)
 
 ## Measured context savings
 
@@ -31,7 +33,7 @@ These tests compare returned response characters with source characters. They ar
 ### VS Code
 
 ```text
-ext install ShunsukeF.inazuma-pwsh
+ext install ShunsukeF.shintoghi
 ```
 
 1. Trust the workspace, start the MCP server, and approve its tools.
@@ -227,7 +229,7 @@ The ContextTrim project code is licensed under the MIT License, copyright 2026 S
 
 ## Notes
 
-- ContextTrim was formerly Zuma and InazumaPwsh. The Marketplace extension ID (`ShunsukeF.inazuma-pwsh`), setting keys (`inazumaPwsh.*`), environment variables, executable names, and log folder retain their earlier identifiers so existing installations continue to update.
+- ContextTrim was formerly Zuma and InazumaPwsh. The Marketplace extension ID (`ShunsukeF.shintoghi`), setting keys (`inazumaPwsh.*`), environment variables, executable names, and log folder retain their earlier identifiers so existing installations continue to update.
 - Linux and macOS are experimental. On Linux/macOS there is no Job Object, so workers may be orphaned if the server process crashes.
 - Details on sessions, output limits, cancellation, execution gates, and building from source are in [docs/reference.md](https://github.com/furukawa658/zuma/blob/main/docs/reference.md).
 
